@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - My ASP.NET Application</title>
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+
+    <!-- Bootstrap + Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    @*<script src="https://unpkg.com/draggabilly@2/dist/draggabilly.pkgd.min.js"></script>*@
+
+    <style>
+        html, body {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+        }
+
+        .body-content {
+            flex: 1;
+            padding-bottom: 50px;
+        }
+
+        footer {
+            background-color: #000;
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .avatar-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .navbar {
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+
+            .navbar .navbar-brand {
+                font-size: 28px;
+                font-weight: bold;
+            }
+
+            .navbar .nav-link {
+                font-size: 20px;
+                font-weight: 500;
+                padding: 12px 20px;
+            }
+    </style>
+</head>
+
+<body style="background-image: url('@Url.Content("~/content/images/MovieBackGround.jpg")'); background-size: cover; background-position: center;">
+
+    <nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+        <div class="container">
+            <img src="@Url.Content("~/Content/images/weblogo-removebg-preview.png")" alt="Logo" style="width: 40px; height: 40px; object-fit: cover; margin-right: 10px;">
+            @*@Html.ActionLink("Movie Theater", "Index", "Admin", new { area = "" }, new { @class = "navbar-brand" })*@
+            @Html.ActionLink("Movie Theater", "Statistics", "Admin", new { area = "" }, new { @class = "navbar-brand" })
+
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between" id="navbarNav">
+                <ul class="navbar-nav flex-grow-1">
+                    <li>@Html.ActionLink("Home", "HomeCarousel", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("Phim", "Home", "Home", new { filter = "inTheater" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("Đang chiếu", "Home", "Home", new { filter = "nowShowing" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("Sắp chiếu", "Home", "Home", new { filter = "comingSoon" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("Cart", "Cart", "Cart", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("Ticket", "TicketHistory", "User", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li>@Html.ActionLink("About", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                </ul>
+
+                @using MovieTheater.Models
+                @if (Session["User"] != null)
+                {
+                    var user = Session["User"] as Customer;
+                    <ul class="navbar-nav d-flex align-items-center">
+
+                        <!-- Avatar + Tên user rõ ràng -->
+                        <li class="nav-item me-3">
+                            <a href="@Url.Action("Account", "User")" class="d-flex align-items-center text-decoration-none">
+                                <span style="font-weight: 600; font-size: 16px; color: #fff; line-height: 1;">@user.CustomerName</span>
+
+                                <img src="@Url.Content(user?.Avatar ?? "~/content/images/default-avatar.jpg")"
+                                     alt="Avatar"
+                                     style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%;"
+                                     class="me-2" />
+                            </a>
+                        </li>
+
+                        <!-- Logout -->
+                        <li class="nav-item">
+                            <a href="@Url.Action("Logout", "User")" class="btn btn-sm btn-danger">Log Out</a>
+                        </li>
+
+                    </ul>
+                }
+                else
+                {
+                    <ul class="navbar-nav">
+                        <li>@Html.ActionLink("Login", "Login", "User", new { area = "" }, new { @class = "nav-link" })</li>
+                        <li>@Html.ActionLink("Register", "Register", "User", new { area = "" }, new { @class = "nav-link" })</li>
+                    </ul>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="container body-content">
+        @RenderBody()
+    </div>
+
+    <footer style="background-color: #212529; color: #fff; padding: 30px 0;">
+        <div class="container">
+            <div class="row">
+                <!-- Thông tin liên hệ -->
+                <div class="col-md-4">
+                    <h5>Movie Theater</h5>
+                    <p>Địa chỉ: 123 Đường ABC, Quận 1, TP.HCM</p>
+                    <p>Hotline: 0123 456 789</p>
+                    <p>Email: support@movietheater.com</p>
+                </div>
+
+                <!-- Chính sách -->
+                <div class="col-md-4">
+                    <h5>Chính sách</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white text-decoration-none">Chính sách bảo mật</a></li>
+                        <li><a href="#" class="text-white text-decoration-none">Điều khoản sử dụng</a></li>
+                        <li><a href="#" class="text-white text-decoration-none">Quy định hoàn vé</a></li>
+                    </ul>
+                </div>
+
+                <!-- Mạng xã hội -->
+                <div class="col-md-4">
+                    <h5>Kết nối với chúng tôi</h5>
+                    <a href="#" class="text-white me-3"><i class="bi bi-facebook fs-4"></i></a>
+                    <a href="#" class="text-white me-3"><i class="bi bi-instagram fs-4"></i></a>
+                    <a href="#" class="text-white me-3"><i class="bi bi-youtube fs-4"></i></a>
+                </div>
+            </div>
+
+            <hr class="border-light">
+            <p class="text-center mb-0">&copy; @DateTime.Now.Year - Movie Theater Booking System</p>
+        </div>
+    </footer>
+
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+    @RenderSection("upload", required: false)
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

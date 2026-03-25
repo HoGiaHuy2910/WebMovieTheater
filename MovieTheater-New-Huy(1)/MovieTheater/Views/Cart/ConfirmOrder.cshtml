@@ -1,0 +1,22 @@
+﻿@{
+    ViewBag.Title = "Xác nhận đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg rounded-4 p-4 text-center">
+                <div class="card-body">
+                    <h2 class="fw-bold text-success mb-4">✅ Đặt vé thành công!</h2>
+                    <h4 class="mb-3">Chúng tôi sẽ xử lý đơn hàng của bạn trong thời gian sớm nhất.</h4>
+                    <p class="mb-4">Cảm ơn bạn đã đặt vé tại <strong>Movie Theater</strong>!</p>
+
+                    <a href="@Url.Action("Home", "Home")" class="btn btn-primary px-4 py-2 rounded-pill">
+                        🏠 Về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

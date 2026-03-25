@@ -1,0 +1,57 @@
+﻿@{
+    ViewBag.Title = "TransactionHistory";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model IEnumerable<MovieTheater.Models.Transaction>
+
+<!-- Main container -->
+<div class="container mt-5">
+    <div class="card shadow-lg rounded-4 border-0">
+        <div class="card-header bg-dark text-white text-center rounded-top-4">
+            <h3 class="m-0">Lịch sử giao dịch của bạn</h3>
+        </div>
+        <div class="card-body p-4">
+
+            <!-- Table to display transaction history -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">Mã Giao Dịch</th>
+                            <th scope="col">Ngày Mua</th>
+                            <th scope="col">Phương Thức Thanh Toán</th>
+                            <th scope="col">Tổng Tiền (VNĐ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            foreach (var transaction in Model)
+                            {
+                                <tr>
+                                    <td>@transaction.TransactionID</td>
+                                    <td>@transaction.PurchaseDate.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@transaction.PaymentMethod</td>
+                                    <td class="text-danger fw-bold">@transaction.TotalPrice.ToString("N0")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Bạn chưa có giao dịch nào.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <!-- Gọi Partial _Pagination -->
+            @Html.Partial("_Pagination", Model)
+            <!-- Back Button -->
+            <div class="text-center mt-4">
+                <a href="@Url.Action("Account", "User")" class="btn btn-secondary px-4 py-2 rounded-3">Quay lại</a>
+            </div>
+        </div>
+    </div>
+</div>

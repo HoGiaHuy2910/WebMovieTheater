@@ -1,0 +1,167 @@
+﻿@model IEnumerable<MovieTheater.Models.TicketHistoryViewModel>
+
+@{
+    ViewBag.Title = "TicketHistory";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var now = DateTime.Now;
+}
+<div class="ticket-history-section bg-warning p-4 rounded shadow-sm ">
+    <h2 class="text-center fw-bold mb-4">🎟️ Lịch Sử Vé Của Bạn</h2>
+</div>
+<div class="ticket-history-section bg-light p-4 rounded shadow-sm ">
+    <div class="container">
+        <!-- Form tìm kiếm -->
+        <form method="get" action="@Url.Action("TicketHistory", "User")" class="mb-4">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" name="searchMovie" placeholder="Nhập tên phim"
+                           value="@Request.QueryString["searchMovie"]" />
+                </div>
+                <div class="col-md-4">
+                    <input type="date" class="form-control" name="searchDate"
+                           value="@Request.QueryString["searchDate"]" />
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" type="submit">Tìm kiếm</button>
+                </div>
+            </div>
+        </form>
+
+
+        <!-- Thông báo nếu có -->
+        @if (ViewBag.ThongBao != null)
+        {
+            <div class="alert alert-info">
+                @ViewBag.ThongBao
+            </div>
+        }
+
+        <!-- Ticket History Table -->
+        <div class="table-responsive rounded shadow-sm">
+            <table class="table table-hover align-middle text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Phim</th>
+                        <th>Suất chiếu</th>
+                        <th>Ghế</th>
+                        <th>Giá vé (VND)</th>
+                        <th>Đặt lúc</th>
+                        <th>Phòng</th>
+                        <th>Địa điểm</th>
+                        <th>Phương thức thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null)
+                    {
+                        int stt = 1;
+                        foreach (var ticket in Model)
+                        {
+                            var status = ticket.StartTime <= now ? "Expired" : "OnUse";
+                            var statusClass = status == "Expired" ? "text-danger fw-semibold" : "text-success fw-semibold";
+
+                            <tr>
+                                <td>@stt</td>
+                                <td>@ticket.MovieName</td>
+                                <td>@ticket.StartTime.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@ticket.Seat</td>
+                                <td>@ticket.Price.ToString("N0")</td>
+                                <td>@ticket.BookingTime.Value.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@ticket.RoomName</td>
+                                <td>@ticket.City, @ticket.District, @ticket.AddressDetail</td>
+                                <td>@ticket.PaymentMethod</td>
+                                <td class="@statusClass">@status</td>
+                                <td>
+                                    @if (status == "OnUse" && ticket.PaymentMethod == "Banking")
+                                    {
+                                        <a href="@Url.Action("CancelTicket", "User", new { Ticketid = ticket.TicketID })"
+                                           onclick="return confirm('Bạn có chắc chắn muốn hủy vé này?');"
+                                           class="btn btn-danger">Hủy vé</a>
+                                        if (TempData["Error"] != null)
+                                        {
+                                            <div class="alert alert-danger">@TempData["Error"]</div>
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        <span>Không thể hủy</span>
+                                    }
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center">Bạn chưa có lịch sử vé nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <!-- Gọi Partial _Pagination -->
+        @Html.Partial("_Pagination", Model)
+
+        <!-- Quay lại trang chủ -->
+        <div class="text-center mt-4">
+            <a href="@Url.Action("Home", "Home")" class="btn btn-outline-primary">
+                <i class="bi bi-house-fill"></i> Về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .ticket-history-section {
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+</style>
+
+@section scripts {
+    <script>
+        $('.like-btn').on('click', function (e) {
+            e.preventDefault();
+            var btn = $(this);
+            var movieId = btn.data('movie-id');
+
+            $.post('/Home/ToggleMovieLike', { movieId: movieId }, function (res) {
+                if (res.success) {
+                    var icon = btn.find('i');
+                    var countSpan = btn.find('.like-count');
+
+                    btn.toggleClass('text-secondary text-danger');
+                    icon.toggleClass('bi-heart bi-heart-fill');
+
+                    if (!isNaN(res.likeCount)) {
+                        countSpan.text(res.likeCount);
+                    }
+                }
+            });
+        });
+
+        $('.save-btn').on('click', function (e) {
+            e.preventDefault();
+            var btn = $(this);
+            var movieId = btn.data('movie-id');
+
+            $.post('/Home/ToggleMovieSave', { movieId: movieId }, function (res) {
+                if (res.success) {
+                    var icon = btn.find('i');
+                    btn.toggleClass('btn-outline-secondary btn-success');
+                    icon.toggleClass('bi-bookmark bi-bookmark-fill');
+                }
+            });
+        });
+    </script>
+}

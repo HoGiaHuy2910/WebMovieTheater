@@ -1,0 +1,506 @@
+﻿@{
+    ViewBag.Title = "HomeCarousel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var inTheater = (List<MovieTheater.Models.Movie>)ViewBag.InTheater;
+    var nowShowing = (List<MovieTheater.Models.Movie>)ViewBag.NowShowing;
+    var comingSoon = (List<MovieTheater.Models.Movie>)ViewBag.ComingSoon;
+    var suggestedMovies = (List<MovieTheater.Models.Movie>)ViewBag.SuggestedMovies;
+
+    int itemsPerSlide = 4;
+    Func<List<MovieTheater.Models.Movie>, int> getTotalSlides = list => (int)Math.Ceiling((double)list.Count / itemsPerSlide);
+}
+<div class="movie-list-container border rounded">
+    <!-- Gợi ý phim cho bạn -->
+    <h4 class="section-title text-center text-danger py-2 rounded-pill shadow-sm">🎯 Gợi ý phim cho bạn</h4>
+    <div class="carousel-wrapper position-relative mb-4">
+        <div id="carouselSuggested" class="carousel slide mb-5" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                @for (int i = 0; i < getTotalSlides(suggestedMovies); i++)
+                {
+                    var movies = suggestedMovies.Skip(i * itemsPerSlide).Take(itemsPerSlide).ToList();
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <div class="row">
+                            @foreach (var m in movies)
+                            {
+                                <div class="col-md-3 d-flex flex-column h-100">
+                                    <div class="flex-grow-1 d-flex flex-column">
+                                        @Html.Partial("_MovieCard", m)
+                                    </div>
+                                    @using System.Linq
+                                    @using System.Collections.Generic
+
+                                    @{
+                                        var likeCounts = ViewBag.LikeCounts as Dictionary<int, int>;
+                                        var actions = ViewBag.Actions as Dictionary<int, MovieTheater.Models.CustomerMovieAction>;
+                                        var customer = Session["User"] as MovieTheater.Models.Customer;
+
+                                        int movieId = m.MovieID;
+                                        int likeCount = (likeCounts != null && likeCounts.ContainsKey(movieId)) ? likeCounts[movieId] : 0;
+
+                                        bool isLiked = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsLiked == true;
+                                        bool isSaved = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsSaved == true;
+                                        var viewList = ViewBag.MovieViewCounts as List<MovieTheater.Models.MoviesonShowTimes>;
+                                        var match = viewList?.Find(v => v.MovieID == m.MovieID);
+                                        int viewCount = match != null ? match.TicketCount : 0;
+
+                                    }
+
+                                    @if (customer != null)
+                                    {
+                                        <div class="card-footer bg-white rounded-bottom border-top d-flex align-items-center justify-content-between px-2 py-1"
+                                             style="margin-top: -5px; border-top: 1px solid #dee2e6;">
+                                            <button id="likeBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm like-btn border-0 d-flex align-items-center gap-1 @(isLiked ? "text-danger" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                                                <small class="fw-medium"><span class="like-count">@likeCount</span></small>
+                                            </button>
+
+                                            <span class="text-muted d-flex align-items-center gap-1">
+                                                <i class="bi bi-eye"></i> <small class="fw-medium">@viewCount</small>
+                                            </span>
+
+                                            <button id="saveBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm save-btn border-0 @(isSaved ? "text-success" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isSaved ? "bi-bookmark-fill" : "bi-bookmark")"></i>
+                                            </button>
+                                        </div>
+                                    }
+
+
+                                </div>
+                            }
+
+
+                        </div>
+
+                    </div>
+                }
+            </div>
+
+            @*Indicators*@
+
+            <div class="carousel-indicators">
+                @for (int i = 0; i < getTotalSlides(suggestedMovies); i++)
+                {
+                    <button type="button"
+                            data-bs-target="#carouselSuggested"
+                            data-bs-slide-to="@i"
+                            class="@(i == 0 ? "active" : "")"
+                            aria-label="Slide @(i + 1)">
+                    </button>
+                }
+            </div>
+
+            @*Controls*@
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselSuggested" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselSuggested" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 🎬 Phim có trong rạp -->
+    <h4 class="section-title text-center text-danger py-2 rounded-pill shadow-sm">🎬 Phim có trong rạp</h4>
+    <div class="carousel-wrapper position-relative mb-4">
+        <div id="carouselInTheater" class="carousel slide mb-5" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                @for (int i = 0; i < getTotalSlides(inTheater); i++)
+                {
+                    var movies = inTheater.Skip(i * itemsPerSlide).Take(itemsPerSlide).ToList();
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <div class="row">
+                            @foreach (var m in movies)
+                            {
+                                <div class="col-md-3 d-flex flex-column h-100">
+                                    <div class="flex-grow-1 d-flex flex-column">
+                                        @Html.Partial("_MovieCard", m)
+                                    </div>
+                                    @using System.Linq
+                                    @using System.Collections.Generic
+
+                                    @{
+                                        var likeCounts = ViewBag.LikeCounts as Dictionary<int, int>;
+                                        var actions = ViewBag.Actions as Dictionary<int, MovieTheater.Models.CustomerMovieAction>;
+                                        var customer = Session["User"] as MovieTheater.Models.Customer;
+
+                                        int movieId = m.MovieID;
+                                        int likeCount = (likeCounts != null && likeCounts.ContainsKey(movieId)) ? likeCounts[movieId] : 0;
+
+                                        bool isLiked = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsLiked == true;
+                                        bool isSaved = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsSaved == true;
+                                        var viewList = ViewBag.MovieViewCounts as List<MovieTheater.Models.MoviesonShowTimes>;
+                                        var match = viewList?.Find(v => v.MovieID == m.MovieID);
+                                        int viewCount = match != null ? match.TicketCount : 0;
+
+                                    }
+
+                                    @if (customer != null)
+                                    {
+                                        <div class="card-footer bg-white rounded-bottom border-top d-flex align-items-center justify-content-between px-2 py-1"
+                                             style="margin-top: -5px; border-top: 1px solid #dee2e6;">
+                                            <button id="likeBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm like-btn border-0 d-flex align-items-center gap-1 @(isLiked ? "text-danger" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                                                <small class="fw-medium"><span class="like-count">@likeCount</span></small>
+                                            </button>
+
+                                            <span class="text-muted d-flex align-items-center gap-1">
+                                                <i class="bi bi-eye"></i> <small class="fw-medium">@viewCount</small>
+                                            </span>
+
+                                            <button id="saveBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm save-btn border-0 @(isSaved ? "text-success" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isSaved ? "bi-bookmark-fill" : "bi-bookmark")"></i>
+                                            </button>
+                                        </div>
+                                    }
+
+
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <!-- Indicators -->
+            <div class="carousel-indicators">
+                @for (int i = 0; i < getTotalSlides(inTheater); i++)
+                {
+                    <button type="button"
+                            data-bs-target="#carouselInTheater"
+                            data-bs-slide-to="@i"
+                            class="@(i == 0 ? "active" : "")"
+                            aria-label="Slide @(i + 1)">
+                    </button>
+                }
+            </div>
+            <!-- Controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselInTheater" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselInTheater" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+    <div class="text-center mt-3">
+        <a href="@Url.Action("Home", new { filter = "inTheater" })" class="btn btn-secondary rounded-pill px-4 fw-bold">Xem thêm</a>
+    </div>
+    <!-- 🔥 Phim đang chiếu -->
+    <h4 class="section-title text-center text-danger py-2 rounded-pill shadow-sm">🔥 Đang chiếu trong 7 ngày gần nhất</h4>
+    <div class="carousel-wrapper position-relative mb-4">
+        <div id="carouselNowShowing" class="carousel slide mb-5" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                @for (int i = 0; i < getTotalSlides(nowShowing); i++)
+                {
+                    var movies = nowShowing.Skip(i * itemsPerSlide).Take(itemsPerSlide).ToList();
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <div class="row">
+                            @foreach (var m in movies)
+                            {
+                                <div class="col-md-3 d-flex flex-column h-100">
+                                    <div class="flex-grow-1 d-flex flex-column">
+                                        @Html.Partial("_MovieCard", m)
+                                    </div>
+                                    @using System.Linq
+                                    @using System.Collections.Generic
+
+                                    @{
+                                        var likeCounts = ViewBag.LikeCounts as Dictionary<int, int>;
+                                        var actions = ViewBag.Actions as Dictionary<int, MovieTheater.Models.CustomerMovieAction>;
+                                        var customer = Session["User"] as MovieTheater.Models.Customer;
+
+                                        int movieId = m.MovieID;
+                                        int likeCount = (likeCounts != null && likeCounts.ContainsKey(movieId)) ? likeCounts[movieId] : 0;
+
+                                        bool isLiked = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsLiked == true;
+                                        bool isSaved = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsSaved == true;
+                                        var viewList = ViewBag.MovieViewCounts as List<MovieTheater.Models.MoviesonShowTimes>;
+                                        var match = viewList?.Find(v => v.MovieID == m.MovieID);
+                                        int viewCount = match != null ? match.TicketCount : 0;
+
+                                    }
+
+                                    @if (customer != null)
+                                    {
+                                        <div class="card-footer bg-white rounded-bottom border-top d-flex align-items-center justify-content-between px-2 py-1"
+                                             style="margin-top: -5px; border-top: 1px solid #dee2e6;">
+                                            <button id="likeBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm like-btn border-0 d-flex align-items-center gap-1 @(isLiked ? "text-danger" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                                                <small class="fw-medium"><span class="like-count">@likeCount</span></small>
+                                            </button>
+
+                                            <span class="text-muted d-flex align-items-center gap-1">
+                                                <i class="bi bi-eye"></i> <small class="fw-medium">@viewCount</small>
+                                            </span>
+
+                                            <button id="saveBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm save-btn border-0 @(isSaved ? "text-success" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isSaved ? "bi-bookmark-fill" : "bi-bookmark")"></i>
+                                            </button>
+                                        </div>
+                                    }
+
+
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="carousel-indicators">
+                @for (int i = 0; i < getTotalSlides(nowShowing); i++)
+                {
+                    <button type="button"
+                            data-bs-target="#carouselNowShowing"
+                            data-bs-slide-to="@i"
+                            class="@(i == 0 ? "active" : "")"
+                            aria-label="Slide @(i + 1)">
+                    </button>
+                }
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselNowShowing" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselNowShowing" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+    <div class="text-center mt-3">
+        <a href="@Url.Action("Home", new { filter = "nowShowing" })" class="btn btn-secondary rounded-pill px-4 fw-bold">Xem thêm</a>
+    </div>
+
+    <!-- 📅 Phim sắp chiếu -->
+    <h4 class="section-title text-center text-danger py-2 rounded-pill shadow-sm">📅 Phim sắp chiếu</h4>
+    <div class="carousel-wrapper position-relative mb-4">
+        <div id="carouselComingSoon" class="carousel slide mb-5" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                @for (int i = 0; i < getTotalSlides(comingSoon); i++)
+                {
+                    var movies = comingSoon.Skip(i * itemsPerSlide).Take(itemsPerSlide).ToList();
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <div class="row">
+                            @foreach (var m in movies)
+                            {
+                                <div class="col-md-3 d-flex flex-column h-100">
+                                    <div class="flex-grow-1 d-flex flex-column">
+                                        @Html.Partial("_MovieCard", m)
+                                    </div>
+                                    @using System.Linq
+                                    @using System.Collections.Generic
+
+                                    @{
+                                        var likeCounts = ViewBag.LikeCounts as Dictionary<int, int>;
+                                        var actions = ViewBag.Actions as Dictionary<int, MovieTheater.Models.CustomerMovieAction>;
+                                        var customer = Session["User"] as MovieTheater.Models.Customer;
+
+                                        int movieId = m.MovieID;
+                                        int likeCount = (likeCounts != null && likeCounts.ContainsKey(movieId)) ? likeCounts[movieId] : 0;
+
+                                        bool isLiked = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsLiked == true;
+                                        bool isSaved = actions != null && actions.ContainsKey(movieId) && actions[movieId].IsSaved == true;
+                                        var viewList = ViewBag.MovieViewCounts as List<MovieTheater.Models.MoviesonShowTimes>;
+                                        var match = viewList?.Find(v => v.MovieID == m.MovieID);
+                                        int viewCount = match != null ? match.TicketCount : 0;
+
+                                    }
+
+                                    @if (customer != null)
+                                    {
+                                        <div class="card-footer bg-white rounded-bottom border-top d-flex align-items-center justify-content-between px-2 py-1"
+                                             style="margin-top: -5px; border-top: 1px solid #dee2e6;">
+                                            <button id="likeBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm like-btn border-0 d-flex align-items-center gap-1 @(isLiked ? "text-danger" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                                                <small class="fw-medium"><span class="like-count">@likeCount</span></small>
+                                            </button>
+
+                                            <span class="text-muted d-flex align-items-center gap-1">
+                                                <i class="bi bi-eye"></i> <small class="fw-medium">@viewCount</small>
+                                            </span>
+
+                                            <button id="saveBtn-@movieId" data-movie-id="@movieId"
+                                                    class="btn btn-sm save-btn border-0 @(isSaved ? "text-success" : "text-muted") bg-transparent"
+                                                    onclick="event.stopPropagation()">
+                                                <i class="bi @(isSaved ? "bi-bookmark-fill" : "bi-bookmark")"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="carousel-indicators">
+                @for (int i = 0; i < getTotalSlides(comingSoon); i++)
+                {
+                    <button type="button"
+                            data-bs-target="#carouselComingSoon"
+                            data-bs-slide-to="@i"
+                            class="@(i == 0 ? "active" : "")"
+                            aria-label="Slide @(i + 1)">
+                    </button>
+                }
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#carouselComingSoon" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#carouselComingSoon" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+    <div class="text-center mt-3">
+        <a href="@Url.Action("Home", new { filter = "comingSoon" })" class="btn btn-secondary rounded-pill px-4 fw-bold">Xem thêm</a>
+    </div>
+
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Like button
+        $('.like-btn').on('click', function (e) {
+            e.preventDefault();
+            var btn = $(this);
+            var movieId = btn.data('movie-id');
+
+            $.ajax({
+                url: '/Home/ToggleMovieLike',
+                type: 'POST',
+                data: { movieId: movieId },
+                success: function (res) {
+                    if (res.success) {
+                        var icon = btn.find('i');
+                        var countSpan = btn.find('.like-count');
+
+                        // Cập nhật icon
+                        if (res.isLiked) {
+                            btn.removeClass('text-muted').addClass('text-danger');
+                            icon.removeClass('bi-heart').addClass('bi-heart-fill');
+                        } else {
+                            btn.removeClass('text-danger').addClass('text-muted');
+                            icon.removeClass('bi-heart-fill').addClass('bi-heart');
+                        }
+
+                        // Cập nhật lượt thích nếu khác
+                        var currentCount = parseInt(countSpan.text());
+                        if (!isNaN(currentCount) && currentCount !== res.likeCount) {
+                            countSpan.text(res.likeCount);
+                        }
+                    }
+                }
+            });
+        });
+
+
+        // Save button
+        $('.save-btn').on('click', function (e) {
+            e.preventDefault();
+            var btn = $(this);
+            var movieId = btn.data('movie-id');
+
+            $.ajax({
+                url: '/Home/ToggleMovieSave',
+                type: 'POST',
+                data: { movieId: movieId },
+                success: function (res) {
+                    if (res.success) {
+                        var icon = btn.find('i');
+                        if (res.isSaved) {
+                            btn.removeClass('text-muted').addClass('text-success');
+                            icon.removeClass('bi-bookmark').addClass('bi-bookmark-fill');
+                        } else {
+                            btn.removeClass('text-success').addClass('text-muted');
+                            icon.removeClass('bi-bookmark-fill').addClass('bi-bookmark');
+                        }
+                    }
+                }
+            });
+        });
+    });
+</script>
+
+
+<style>
+    .movie-list-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 40px 25px;
+        background-color: #242c36;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        font-weight: bold;
+    }
+
+    .section-wrapper {
+        background-color: #2c2c2c;
+    }
+
+    .movie-list-container .row {
+        row-gap: 30px;
+    }
+
+    /*    .movie-list-container .card:hover {
+        transform: translateY(-8px);
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }*/
+
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 5%;
+        top: 35%;
+        height: 30%;
+        z-index: 2;
+    }
+
+    /*        .carousel-control-prev:hover,
+        .carousel-control-next:hover {
+            opacity: 1;
+        }*/
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-color: rgba(255, 255, 255, 0.6);
+        border-radius: 50%;
+        padding: 10px;
+    }
+
+
+    .carousel-indicators {
+        display: flex;
+        justify-content: center;
+        margin-top: 15px;
+        position: static;
+    }
+
+        .carousel-indicators [data-bs-target] {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ccc;
+            margin: 0 5px;
+            border: none;
+        }
+
+        .carousel-indicators .active {
+            background-color: #ff9800;
+        }
+</style>

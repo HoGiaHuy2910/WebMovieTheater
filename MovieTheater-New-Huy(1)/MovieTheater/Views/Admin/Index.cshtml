@@ -1,0 +1,279 @@
+﻿@model PagedList.IPagedList<MovieTheater.Models.MoviesonShowTimes>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Tiêu đề nổi bật căn giữa -->
+<div class="text-center py-4 bg-danger text-white rounded-3 shadow-sm">
+    <h2 class="fw-bold mb-3">🎬 DANH SÁCH PHIM ĐANG CHIẾU 🎬</h2>
+
+    @Html.ActionLink(
+        "📊 Xem Thống Kê Phim",    // Nội dung chữ hiển thị
+        "Statistics",             // Action
+        "Admin",                  // Controller
+        new { area = "" },        // Route value
+        new
+            {
+            @class = "btn btn-light fw-bold px-4 py-2 rounded-pill shadow-sm text-uppercase"
+        } // HTML attribute
+    )
+</div>
+
+<!-- Bọc toàn bộ trong movie-list-container -->
+<div class="movie-list-container">
+
+    <!-- Danh sách phim -->
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4 d-flex align-items-stretch">
+                <div class="card shadow rounded-3 w-100">
+                    <img src="@Url.Content(item.PosterURL)" class="card-img-top" alt="Movie Poster"
+                         style="height: 420px; object-fit: cover; border-top-left-radius: 15px; border-top-right-radius: 15px;"
+                         data-trailer-url="@item.Trailer" data-toggle="modal" data-target="#movieModal">
+
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold text-dark">@item.MovieName</h5>
+                        <p class="mb-2"><strong>Thể loại:</strong> @item.Genre</p>
+                        <p><strong>Suất gần nhất:</strong> @(item.NearestShowtime?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa có lịch")</p>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between gap-2">
+                        <a class="btn btn-warning flex-fill fw-bold" href="@Url.Action("SeatSelection", "SeatLoad", new { movieId = item.MovieID })">🎟 Đặt Vé</a>
+                        <a class="btn btn-outline-primary flex-fill fw-bold"
+                           href="@Url.Action("Detail", "Home", new { Movieid = item.MovieID })#detail">📖 Chi tiết</a>
+
+                        <a class="btn btn-outline-success flex-fill fw-bold"
+                           href="@Url.Action("Detail", "Home", new { Movieid = item.MovieID })#review">📝 Đánh giá</a>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Modal Trailer -->
+        <div class="modal fade" id="movieModal" tabindex="-1" role="dialog" aria-labelledby="movieModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="movieModalLabel">Trailer</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="closeModal">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="embed-responsive embed-responsive-16by9">
+                            <iframe id="trailerPlayer" class="embed-responsive-item" src="" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dropdown chọn số lượng hiển thị trên mỗi trang -->
+    <div class="row align-items-center my-4">
+        <div class="col-md-6">
+            @using (Html.BeginForm("Index", "Admin", FormMethod.Get))
+            {
+                <div class="d-flex align-items-center">
+                    <label class="me-2 fw-bold">Hiển thị:</label>
+                    @Html.DropDownList("size", (List<SelectListItem>)ViewBag.size, new { @class = "form-select w-auto", @onchange = "this.form.submit();" })
+                </div>
+            }
+        </div>
+
+        <div class="col-md-6 text-end fw-bold">
+            Trang: @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) / @Model.PageCount
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Phân trang đẹp, căn giữa -->
+<nav aria-label="Page navigation" class="my-4">
+    <ul class="pagination justify-content-center pagination-lg">
+        @if (Model.HasPreviousPage)
+        {
+            <li class="page-item">
+                <a class="page-link" href="@Url.Action("Index", new { page = 1, size = ViewBag.currentSize })">«</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber - 1, size = ViewBag.currentSize })">‹</a>
+            </li>
+        }
+        else
+        {
+            <li class="page-item disabled"><span class="page-link">«</span></li>
+            <li class="page-item disabled"><span class="page-link">‹</span></li>
+        }
+
+        @for (int i = 1; i <= Model.PageCount; i++)
+        {
+            if (i == Model.PageNumber)
+            {
+                <li class="page-item active"><span class="page-link">@i</span></li>
+            }
+            else
+            {
+                <li class="page-item"><a class="page-link" href="@Url.Action("Index", new { page = i, size = ViewBag.currentSize })">@i</a></li>
+            }
+        }
+
+        @if (Model.HasNextPage)
+        {
+            <li class="page-item">
+                <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber + 1, size = ViewBag.currentSize })">›</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="@Url.Action("Index", new { page = Model.PageCount, size = ViewBag.currentSize })">»</a>
+            </li>
+        }
+        else
+        {
+            <li class="page-item disabled"><span class="page-link">›</span></li>
+            <li class="page-item disabled"><span class="page-link">»</span></li>
+        }
+    </ul>
+</nav>
+
+<script>
+    $(document).ready(function () {
+        // Khi nhấp vào ảnh poster, thay đổi src của iframe và mở modal
+        $('img[data-toggle="modal"]').on('click', function () {
+            var trailerUrl = $(this).data('trailer-url'); // Lấy URL trailer từ data attribute
+            $('#trailerPlayer').attr('src', trailerUrl);  // Đặt URL trailer vào iframe
+            $('#movieModal').modal('show');  // Mở modal
+        });
+
+        // Khi đóng modal, dừng video
+        $('#movieModal').on('hidden.bs.modal', function () {
+            $('#trailerPlayer').attr('src', '');  // Xóa src để dừng video
+        });
+
+        // Kiểm tra sự kiện đóng modal bằng cách dùng modal('hide')
+        $('#closeModal').on('click', function () {
+            $('#movieModal').modal('hide');  // Đảm bảo đóng modal khi nút X được nhấn
+        });
+    });
+
+
+
+    // Khi mở modal, set URL trailer vào iframe
+    $('#movieModal').on('show.bs.modal', function (e) {
+        var button = $(e.relatedTarget); // Lấy button/ảnh đã được nhấn
+        var trailerUrl = button.data('trailer'); // Lấy URL trailer từ data-trailer attribute
+        var iframe = $(this).find('#trailerPlayer'); // Tìm iframe trong modal
+
+        // Đặt src cho iframe với trailer URL
+        iframe.attr('src', 'https://www.youtube.com/embed/' + trailerUrl);
+    });
+
+    // Khi đóng modal, xóa URL trong iframe để ngừng video
+    $('#movieModal').on('hidden.bs.modal', function () {
+        var iframe = $(this).find('#trailerPlayer');
+        iframe.attr('src', ''); // Reset src để ngừng video khi đóng modal
+    });
+
+
+</script>
+
+
+<script>
+    // Khi click vào ảnh bìa
+    $('.movie-poster').on('click', function () {
+        var trailerUrl = $(this).data('trailer');
+        var trailerEmbedUrl = trailerUrl.replace('watch?v=', 'embed/'); // Chuyển đổi URL YouTube thành URL embed
+
+        // Cập nhật video trailer trong iframe
+        $('#trailerPlayer').attr('src', trailerEmbedUrl);
+    });
+
+    // Khi đóng modal, dừng video
+    $('#movieModal').on('hidden.bs.modal', function () {
+        $('#trailerPlayer').attr('src', '');
+    });
+</script>
+
+
+<!-- CSS xịn sò -->
+<style>
+    .card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: none;
+    }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+    .btn-warning {
+        background-color: #ff9800;
+        border: none;
+        color: #fff;
+    }
+
+        .btn-warning:hover {
+            background-color: #e68900;
+        }
+
+    .btn-outline-primary:hover {
+        background-color: #0d6efd;
+        color: #fff;
+    }
+
+    .pagination .page-link {
+        color: #ff9800;
+    }
+
+        .pagination .page-link:hover {
+            background-color: #ff9800;
+            color: #fff;
+        }
+
+    .movie-item {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .movie-poster {
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+
+        .movie-poster:hover {
+            transform: scale(1.05);
+        }
+
+    /* Điều chỉnh kích thước iframe */
+    #movieModal .modal-body iframe {
+        width: 100%;
+        height: 500px; /* Tăng chiều cao của video */
+    }
+
+    .movie-list-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 30px 15px;
+        background-color: #f9f9f9;
+        border-radius: 20px;
+    }
+
+        /* Làm khoảng cách giữa các card đồng đều */
+        .movie-list-container .row {
+            row-gap: 30px;
+        }
+
+        /* Hover card nhẹ nhàng */
+        .movie-list-container .card:hover {
+            transform: translateY(-8px);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+</style>
+
+
+

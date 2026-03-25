@@ -1,0 +1,1261 @@
+﻿@{
+    ViewBag.Title = "Đặt Vé Xem Phim";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model MovieTheater.Models.SeatSelectionViewModel
+
+<div class="container my-5">
+    <div class="panel p-4 rounded shadow" style="background-color: #242c36">
+
+        <h1 class="text-center mb-5 fw-bold text-light display-4"
+            style="text-shadow: 0 0 6px rgba(255,255,255,0.5); letter-spacing: 1px; font-family: 'Segoe UI', sans-serif;">
+            🎬 Đặt Vé Xem Phim 🎬
+        </h1>
+
+        <div class="p-4 rounded shadow" style="background-color: #ff9800">
+            <div class="p-4 rounded shadow mb-4 border border-secondary" style="background-color:#ccc">
+                <!-- Chọn Thành Phố -->
+                <div class="mb-4">
+                    @*<h4 class="fw-semibold">1️⃣ Chọn Thành Phố</h4>*@
+                    <select id="citySelect" class="form-select shadow" onchange="loadCinemas()">
+                        <option value="">-- Chọn Thành Phố --</option>
+                        @foreach (var city in Model.Cities)
+                        {
+                            <option value="@city">@city</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Chọn Thương Hiệu -->
+                <div class="mb-4">
+                    @*<h4 class="fw-semibold">1️⃣ Chọn Thương Hiệu</h4>*@
+                    <div id="brandContainer" class="d-flex flex-wrap gap-3">
+                        <div class="brand-logo-card border p-2 rounded shadow-sm selected-brand"
+                             data-logo=""
+                             onclick="selectBrand(this)">
+                            <img src="@Url.Content("~/Content/images/All_Logo.png")"
+                                 alt="Tất cả thương hiệu"
+                                 style="width:70px; height:70px; object-fit:contain;" />
+                        </div>
+
+                        @foreach (var logo in Model.CinemaLogos)
+                        {
+                            <div class="brand-logo-card border p-2 rounded shadow-sm"
+                                 data-logo="@Url.Content(logo)"
+                                 onclick="selectBrand(this)">
+                                <img src="@Url.Content(logo)"
+                                     alt="Logo"
+                                     style="width:70px; height:70px; object-fit:contain;" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 rounded shadow " style="background-color:#ccc">
+                <div class="row">
+                    <!-- Cột 1: Chọn Rạp -->
+                    <div class="col-md-6 mb-4">
+                        <h4 class="fw-semibold">2️⃣ Chọn Rạp</h4>
+                        <!-- 🔍 Ô tìm kiếm -->
+                        <div class="mb-2">
+                            <input type="text" id="cinemaSearch" class="form-control" placeholder="Tìm rạp theo tên, địa chỉ...">
+                        </div>
+
+                        <!-- 📜 Khung chứa danh sách rạp -->
+                        <div id="cinemaListWrapper"
+                             style="max-height: 400px; overflow-x: auto; border: 1px solid #ddd; padding: 10px;"
+                             class="rounded shadow-sm bg-white">
+                            <div id="cinemaButtons" class="col-12 d-flex flex-column gap-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Cột 2: Chọn Suất Chiếu -->
+                    <div class="col-md-6 mb-4">
+                        <h4 class="fw-semibold">3️⃣ Chọn Suất Chiếu</h4>
+                        <!-- 📅 Chọn ngày -->
+                        <div class="mb-3">
+                            <label class="fw-semibold">📅 Lọc theo ngày/thứ</label>
+
+                            <!-- Scrollbox chứa các ngày thứ -->
+                            <div id="dayFilterScroll" style="overflow-x: auto; white-space: nowrap;" class="p-2 bg-white border rounded shadow-sm mb-2">
+                                <div id="dayFilterGroup" class="btn-group" role="group">
+                                    <!-- JS sẽ tự động render các button thứ vào đây -->
+                                </div>
+                            </div>
+
+                            <!-- Dropdown chọn “trong tuần” hoặc “trong tháng” -->
+                            <select id="rangeFilter"
+                                    class="form-select w-auto ms-2"
+                                    onchange="filterShowtimesByRange(this.value)">
+                                <option value="">Lọc thêm...</option>
+                                <option value="week">🎯 Trong Tuần</option>
+                                <option value="month">📆 Trong Tháng</option>
+                            </select>
+
+                        </div>
+
+
+
+                        <div class="card mb-3 shadow-sm">
+                            <div class="row g-0">
+                                <!-- Cột ảnh -->
+                                <div class="col-md-4">
+                                    <img src="@Url.Content(Model.PosterURL ?? "~/Content/images/default-movie.jpg")"
+                                         class="img-fluid rounded-start"
+                                         style="height: 100%; object-fit: cover;" />
+                                </div>
+
+                                <!-- Cột thông tin phim + suất chiếu -->
+                                <div class="col-md-8">
+                                    <div class="card-body bg-light rounded shadow-sm p-4">
+                                        @*<h4 class="fw-bold text-dark mb-3">@Model.MovieName</h4>*@
+
+                                        <p class="mb-2 text-dark">
+                                            <i class="bi bi-tags-fill text-primary"></i>
+                                            <strong>Thể loại:</strong> @Model.Genre
+                                        </p>
+
+                                        <p class="mb-2 text-dark">
+                                            <i class="bi bi-info-circle-fill text-success"></i>
+                                            <strong>Mô tả:</strong> @Model.MovieDescription
+                                        </p>
+
+                                        <p class="mb-2 text-dark">
+                                            <i class="bi bi-clock-fill text-warning"></i>
+                                            <strong>Thời lượng:</strong> @Model.Duration phút
+                                        </p>
+
+                                        <div class="mt-3">
+                                            <strong class="text-dark">🎞️ Danh sách suất chiếu:</strong>
+                                            <div id="showtimeButtons" class="row mt-2 gx-2 gy-2" style="max-height: 300px; overflow-x: auto;"></div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- Sơ đồ ghế -->
+            <!--<div class="bg-light p-4 rounded shadow">
+            <h4 class="text-center fw-bold">🎥 Màn Hình 🎥</h4>-->
+            <!-- ✅ Thông tin phòng chiếu -->
+            <!--<div id="roomInfo" class="text-center fw-semibold fs-5 text-primary mt-3"></div>
+
+                <div id="seatMap" class="mt-4"></div>
+            </div>-->
+            <!-- Thông tin vé -->
+            <!--<div class="mt-5 text-center">
+                <h4 class="fw-semibold">🎫 Thông Tin Vé</h4>
+                <div class="d-flex justify-content-center align-items-center gap-4 mt-3">
+                    <div>
+                        <label class="fw-semibold">Số lượng ghế:</label>
+                        <input type="text" id="seatCount" class="form-control text-center w-auto d-inline-block" readonly>
+                    </div>
+                    <div>
+                        <label class="fw-semibold">Tổng tiền:</label>
+                        <input type="text" id="totalPrice" class="form-control text-center w-auto d-inline-block" readonly>
+                    </div>
+                </div>
+            </div>-->
+            <!-- Nút Đặt vé -->
+            <!--<div class="mt-4 text-center">
+                <button class="btn btn-danger px-5 py-3 fw-bold fs-5 shadow" onclick="bookTickets()">🎟️ Đặt Vé Ngay</button>
+            </div>-->
+        </div> <!-- Kết thúc panel -->
+    </div>
+
+    <!-- Modal: Chọn Ghế -->
+
+    <div class="modal fade" id="seatModal" tabindex="-1" aria-labelledby="seatModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-black">
+                    <h5 class="modal-title fw-bold text-white" id="seatModalLabel">🎟️ Chọn Ghế Ngồi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body" style="padding: 0;">
+                    <!-- Bọc phần nội dung cần nền vàng nhạt -->
+                    <div style="background-color: #b3b3b3; padding: 20px; ">
+                        <div id="roomInfo" class="text-center fw-semibold fs-5 text-black-50 mt-3"></div>
+                    </div>
+
+                    <!-- Phần sơ đồ giữ nguyên nền xám nhạt -->
+                    <div id="seatMapWrapper" style="overflow: hidden; width: 100%; height: 600px; position: relative; background-color: rgba(0,0,0,0.1)">
+                        <div id="Zoom">
+                            <div class="text-center my-3">
+                                <div class="bg-light d-flex justify-content-center align-items-center mx-auto"
+                                        style="width: 80%; height: 30px; border-radius: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); font-weight: bold; margin: 80px">
+                                    🎥 Màn Hình 🎥
+                                </div>
+                            </div>
+                            <div id="seatMap" class="mt-4"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tiếp tục phần nền vàng nhạt -->
+                    <div style="background-color: #b3b3b3; padding: 20px; ">
+                        @* phần chú thích *@
+                        <div class="d-flex justify-content-center gap-3 align-items-center">
+                            <div class="d-flex align-items-center">
+                                <button type="button" class="btn btn-success mx-1"></button>
+                                <span>Ghế thường</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <button type="button" class="btn vip-seat mx-1 "></button>
+                                <span>Ghế VIP</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <button type="button" class="btn mx-1 " style=" background-color: palevioletred; border: 2px solid transparent;"></button>
+                                <span>Ghế đôi</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <button type="button" class="btn btn-secondary mx-1"></button>
+                                <span>Ghế đã đặt</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 text-center">
+                            <h4 class="fw-semibold">🎫 Thông Tin Vé</h4>
+                            <div class="d-flex justify-content-center align-items-center gap-4 mt-3">
+                                <div>
+                                    <label class="fw-semibold">Số lượng ghế:</label>
+                                    <input type="text" id="seatCount" class="form-control text-center w-auto d-inline-block" readonly>
+                                </div>
+                                <div>
+                                    <label class="fw-semibold">Tổng tiền:</label>
+                                    <input type="text" id="totalPrice" class="form-control text-center w-auto d-inline-block" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-center">
+                            <button class="btn btn-danger px-5 py-3 fw-bold fs-5 shadow" onclick="bookTickets()">🎟️ Đặt Vé Ngay</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Map -->
+    <div class="modal fade" id="mapModal" tabindex="-1" aria-labelledby="mapModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content shadow-lg rounded-4 border-0">
+                <div class="modal-header bg-black text-white rounded-top-4 px-4 py-3">
+                    <h5 class="modal-title fw-bold" id="mapModalLabel">
+                        <i class="bi bi-geo-alt-fill me-2"></i>Vị Trí Rạp
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body bg-light px-4 py-4">
+                    <p id="mapAddress" class="fw-semibold text-center text-muted mb-3 fs-5"></p>
+
+                    <div class="rounded-3 overflow-hidden border" style="height: 500px;" id="leafletMap"></div>
+
+                    <div class="text-center mt-4">
+                        <button onclick="showRoute()" class="btn btn-route-fancy fw-bold text-dark text-uppercase px-4 py-2" style="background-color:#fdcf0f">
+                            🧭 Xem đường đi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div> <!-- Kết thúc container -->
+
+@section Scripts {
+
+    <!-- ✅ Leaflet CSS + JS (v1.9.4) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- ✅ Leaflet Routing Machine CSS + JS (v3.2.12) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <!-- ✅ Bootstrap Icons (chèn sau cùng) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+
+    <script>
+        // Lấy movieId từ ViewBag để truyền xuyên suốt
+            var movieId = @Html.Raw(Model.SelectedMovieID);
+            let selectedSeatsByShowtime = {};
+            let currentShowtimeId = null;
+            let showtimeMap = {}; // ← NEW: lưu thông tin chi tiết suất chiếu
+
+            let selectedBrandLogo = ''; // logo được chọn
+
+
+
+            function selectBrand(element) {
+                // Bỏ chọn tất cả
+                $('.brand-logo-card').removeClass('selected-brand');
+
+                // Gán lại logo đang chọn
+                selectedBrandLogo = $(element).data('logo');
+                console.log(selectedBrandLogo);
+
+                // Highlight logo đã chọn
+                $(element).addClass('selected-brand');
+
+                // Gọi lại hàm load rạp
+                loadCinemas();
+            }
+
+        let userMarker = null;
+        let cinemaMarker = null;
+        let userLatLng = null;
+        let cinemaLatLng = null;
+
+        function openMapModal(name, address, lat, lon) {
+            $('#mapAddress').text(`${name} - ${address}`);
+            $('#mapModal').modal('show');
+
+            // Lưu tạm để dùng sau khi modal mở hoàn toàn
+            window.pendingMapData = { name, address, lat, lon };
+        }
+
+        // Khi modal mở hoàn toàn mới vẽ map + GPS
+        $('#mapModal').on('shown.bs.modal', function () {
+            if (!window.pendingMapData) return;
+
+            const { name, address, lat, lon } = window.pendingMapData;
+
+            // Reset map
+            if (window.mapInstance) {
+                window.mapInstance.remove();
+                window.mapInstance = null;
+            }
+
+            window.mapInstance = L.map('leafletMap').setView([lat, lon], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(window.mapInstance);
+
+            // Gán tọa độ rạp
+            cinemaLatLng = L.latLng(lat, lon);
+
+            cinemaMarker = L.marker(cinemaLatLng)
+                .addTo(window.mapInstance)
+                .bindPopup(`<strong>${name}</strong><br>${address}`)
+                .openPopup();
+
+            // ✅ Lấy vị trí người dùng (GPS)
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    userLatLng = L.latLng(position.coords.latitude, position.coords.longitude);
+
+                    userMarker = L.marker(userLatLng, {
+                        draggable: true,
+                        icon: L.icon({
+                            iconUrl: 'https://cdn-icons-png.flaticon.com/512/149/149060.png',
+                            iconSize: [30, 30],
+                            iconAnchor: [15, 30]
+                        })
+                    }).addTo(window.mapInstance)
+                        .bindPopup("📍 Bạn đang ở đây (kéo để chỉnh)")
+                        .openPopup();
+
+                    // Gán lại tọa độ nếu người dùng kéo
+                    userMarker.on('dragstart', () => window.mapInstance.dragging.disable());
+                    userMarker.on('dragend', () => {
+                        window.mapInstance.dragging.enable();
+                        userLatLng = userMarker.getLatLng();
+                    });
+
+                }, function (error) {
+                    console.warn("Không thể lấy vị trí người dùng: ", error);
+                    alert("❌ Không thể lấy vị trí hiện tại.");
+                });
+            } else {
+                alert("Trình duyệt không hỗ trợ định vị.");
+            }
+
+            // Reset tạm
+            window.pendingMapData = null;
+        });
+
+
+
+        let isRoutingActive = false;
+
+        function showRoute() {
+            if (!userLatLng || !cinemaLatLng) {
+                alert("Chưa có vị trí người dùng hoặc rạp.");
+                return;
+            }
+
+            // Nếu đang có route → tắt
+            if (isRoutingActive && window.routeControl) {
+                window.mapInstance.removeControl(window.routeControl);
+                window.routeControl = null;
+                isRoutingActive = false;
+
+                // Reset lại view rạp
+                window.mapInstance.setView(cinemaLatLng, 15);
+                return;
+            }
+
+            // Nếu chưa có → tạo mới
+            if (window.routeControl) {
+                window.mapInstance.removeControl(window.routeControl);
+                window.routeControl = null;
+            }
+
+            window.routeControl = L.Routing.control({
+                waypoints: [userLatLng, cinemaLatLng],
+                routeWhileDragging: false,
+                draggableWaypoints: false,
+                addWaypoints: false,
+                show: true, // ✅ hiện info quãng đường & thời gian
+                createMarker: () => null // ẩn marker nếu bạn đã dùng sẵn marker ngoài
+            }).addTo(window.mapInstance);
+
+            // Căn map vừa cả route
+            window.mapInstance.fitBounds([userLatLng, cinemaLatLng]);
+            isRoutingActive = true;
+        }
+
+        $('#mapModal').on('hidden.bs.modal', function () {
+            // ✅ Luôn xóa routeControl nếu tồn tại, bất kể isRoutingActive
+            if (window.routeControl) {
+                try {
+                    window.mapInstance.removeControl(window.routeControl);
+                } catch (e) {
+                    console.warn("Không thể remove routeControl:", e);
+                }
+                window.routeControl = null;
+                isRoutingActive = false;
+            }
+
+            // ✅ Gỡ bỏ toàn bộ bản đồ
+            if (window.mapInstance) {
+                window.mapInstance.remove();
+                window.mapInstance = null;
+            }
+
+            // ✅ Reset toàn bộ biến liên quan đến map
+            userMarker = null;
+            cinemaMarker = null;
+            userLatLng = null;
+            cinemaLatLng = null;
+        });
+
+        navigator.geolocation.getCurrentPosition(successCallback, errorCallback, {
+            enableHighAccuracy: true,
+            timeout: 10000
+        });
+
+
+
+
+
+
+        function buildCinemaCard(cinema) {
+            return `
+        <div class="cinema-card d-flex align-items-center gap-3 border rounded p-2 shadow-sm w-100"
+         data-name="${cinema.CinemaName.toLowerCase()}"
+         data-address="${(cinema.AddressDetail + ' ' + cinema.District + ' ' + cinema.City).toLowerCase()}"
+         onclick="loadShowtimes(${cinema.CinemaID}, ${movieId})">
+        <img src="${cinema.CinemaLogo}" alt="${cinema.CinemaName}" style="width:60px; height:60px; cursor:pointer; object-fit:cover;" />
+        <div class="flex-grow-1 text-start fw-semibold">
+            <div>${cinema.CinemaName}</div>
+            <div class="text-muted small">${cinema.AddressDetail}, ${cinema.District}, ${cinema.City}</div>
+                <button class="btn btn-map-fancy"
+                    onclick="event.stopPropagation(); openMapModal('${cinema.CinemaName}', '${cinema.AddressDetail}, ${cinema.District}, ${cinema.City}', ${cinema.Latitude}, ${cinema.Longitude})">
+                    <i class="bi bi-geo-alt-fill me-2"></i> Xem bản đồ
+                </button>
+            </div>
+        </div>`;
+        }
+
+
+
+        function loadCinemas() {
+            const city = $('#citySelect').val();
+            const logo = selectedBrandLogo;
+
+            if (city) {
+                $.get('/SeatLoad/GetCinemasByCity', {
+                    city: city,
+                    logo: logo,
+                    movieId: movieId
+                }, function (data) {
+                    let html = '';
+
+                    if (data.length === 0) {
+                        html = '<p class="text-muted">Không có rạp nào phù hợp.</p>';
+                    } else {
+                        html = data.map(buildCinemaCard).join('');
+                    }
+
+                    // ✅ Gán nội dung dù có hay không
+                    $('#cinemaButtons').html(html);
+
+                    // ❌ Reset luôn các phần liên quan nếu thay rạp
+                    $('#showtimeButtons').html('');
+                    $('#seatMap').html('');
+                    $('#roomInfo').html('');
+
+                    // 🔁 Nếu có từ khóa tìm kiếm → lọc lại
+                    const currentKeyword = $('#cinemaSearch').val().toLowerCase().trim();
+                    if (currentKeyword !== '') {
+                        filterCinemaCards(currentKeyword);
+                    }
+                });
+            }
+        }
+
+
+            // ⚡ Hàm lọc riêng biệt
+            function filterCinemaCards(keyword) {
+                let hasMatch = false;
+
+                $('#cinemaButtons .cinema-card').each(function () {
+                    const name = $(this).data('name');
+                    const address = $(this).data('address');
+                    const match = name.includes(keyword) || address.includes(keyword);
+
+                    if (match) {
+                        $(this).removeClass('d-none');
+                        hasMatch = true;
+                    } else {
+                        $(this).addClass('d-none');
+                    }
+                });
+
+                // Xoá thông báo cũ
+                $('#noResultMsg').remove();
+
+                if (!hasMatch && keyword !== '') {
+                    $('#cinemaButtons').append('<div id="noResultMsg" class="w-100 text-center text-muted mt-2">Không tìm thấy rạp phù hợp.</div>');
+                }
+            }
+
+
+
+            // 🎯 Gán sự kiện tìm kiếm
+            $('#cinemaSearch').on('input', function () {
+                const keyword = $(this).val().toLowerCase().trim();
+                filterCinemaCards(keyword);
+            });
+
+        function parseDateTime(dateString) {
+            if (dateString.includes('/Date(')) {
+                const timestamp = parseInt(dateString.match(/\d+/)[0]);
+                return new Date(timestamp);
+            }
+
+            // Nếu là dạng yyyy-MM-ddTHH:mm:ss thì parse thủ công
+            const match = dateString.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})/);
+            if (match) {
+                const [_, year, month, day, hour, minute, second] = match.map(Number);
+                return new Date(year, month - 1, day, hour, minute, second); // local time
+            }
+
+            return new Date(dateString); // fallback
+        }
+
+
+
+        function loadShowtimes(cinemaId, movieId) {
+            $.get('/SeatLoad/GetShowtimesByCinema', { cinemaId: cinemaId, movieId: movieId }, function (data) {
+                let html = '';
+
+                if (data.length === 0) {
+                    html = '<p>Không có suất chiếu nào.</p>';
+                } else {
+                    data.forEach(function (showtime) {
+                        const start = parseDateTime(showtime.StartTime);
+                        const end = parseDateTime(showtime.EndTime);
+
+                        const dateStr = getLocalDateString(start); // 🔥 dùng local, không lệch ngày
+
+                        showtimeMap[showtime.ShowtimeID] = {
+                            ...showtime,
+                            ParsedStartTime: start,
+                            ParsedEndTime: end,
+                            DateString: dateStr
+                        };
+
+                        const formattedStart = start.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                        const formattedEnd = end.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                        const formattedDate = start.toLocaleDateString('vi-VN', {
+                            day: '2-digit',
+                            month: '2-digit'
+                        });
+   
+
+                        html += `
+                                <div class="col-6 col-sm-4 col-md-3 col-lg-6 mb-3">
+                                    <div class="showtime-card p-2 text-center rounded border shadow-sm"
+                                         onclick="loadSeats(${showtime.ShowtimeID})"
+                                         data-date="${dateStr}"
+                                         title="Bắt đầu: ${formattedStart} - Kết thúc: ${formattedEnd}">
+                                        <div class="text-primary small">
+                                            📅 ${formattedDate}<br>
+                                            🕒 ${formattedStart} - ${formattedEnd}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                    });
+                }
+
+                $('#showtimeButtons').html(html);
+                $('#seatMap').html('');
+                $('#roomInfo').html('');
+                generateDayButtons(); // luôn dùng real-time
+            });
+        }
+
+        function getLocalDateString(date) {
+            const y = date.getFullYear();
+            const m = (date.getMonth() + 1).toString().padStart(2, '0');
+            const d = date.getDate().toString().padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+
+
+
+        function filterShowtimesByDay(dateStr, btn) {
+            // Remove highlight từ dropdown
+            $('select.form-select').val('');
+            $('.btn-day').removeClass('active');
+            if (btn) $(btn).addClass('active');
+
+            $('#showtimeButtons > .col-6, #showtimeButtons > .col-sm-4, #showtimeButtons > div').each(function () {
+                const cardDate = $(this).find('.showtime-card').data('date');
+                $(this).toggle(cardDate === dateStr);
+            });
+
+        }
+
+        function filterShowtimesByRange(rangeType) {
+            $('.btn-day').removeClass('active'); // bỏ active ở nút
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            $('#showtimeButtons .showtime-card').each(function () {
+                const showtimeId = $(this).attr('onclick').match(/\d+/)[0];
+                const showtime = showtimeMap[showtimeId];
+                if (!showtime) return;
+
+                const showDate = new Date(showtime.ParsedStartTime);
+                showDate.setHours(0, 0, 0, 0);
+
+                let visible = false;
+
+                if (rangeType === 'week') {
+                    const endOfWeek = new Date(today);
+                    endOfWeek.setDate(today.getDate() + (7 - today.getDay()));
+                    visible = showDate >= today && showDate <= endOfWeek;
+                } else if (rangeType === 'month') {
+                    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                    visible = showDate >= today && showDate <= endOfMonth;
+                }
+
+                $(this).toggle(visible);
+            });
+        }
+
+
+
+        $(document).ready(function () {
+            generateDayButtons();
+        });
+
+        function setActiveDay(button) {
+            $('#dayFilterGroup .btn-day').removeClass('active');
+            $(button).addClass('active');
+        }
+
+        function generateDayButtons() {
+            const container = $('#dayFilterGroup');
+            container.empty();
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const weekdays = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+
+                const isToday = i === 0;
+                const label = isToday ? "Hôm nay" : weekdays[date.getDay()];
+                const formattedDate = date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+                const dateStr = getLocalDateString(date); // ✅ không dùng toISOString nữa
+
+                container.append(`
+            <button type="button" class="btn btn-outline-primary me-2 btn-day"
+                data-date="${dateStr}" onclick="filterShowtimesByDay('${dateStr}', this)">
+                ${label}<br><small>(${formattedDate})</small>
+            </button>
+        `);
+            }
+        }
+
+
+
+
+
+        //function loadSeats(showtimeId) {
+        //    currentShowtimeId = showtimeId;
+
+        //    $.get('/SeatLoad/GetSeatMap', { showtimeId: showtimeId }, function (response) {
+        //        console.log(response);
+        //        $('#seatMap').empty();
+
+        //        // ✅ Hiển thị thông tin phòng và rạp
+        //        let showtime = showtimeMap[showtimeId.toString()];
+        //        if (!showtime) {
+        //            console.warn("Không tìm thấy thông tin suất chiếu trong showtimeMap cho ID:", showtimeId);
+        //            $('#roomInfo').html(`<div class="text-danger fw-bold">Không tìm thấy thông tin suất chiếu.</div>`);
+        //            return;
+        //        }
+
+        //        let showtimeDate = parseDateTime(showtime.StartTime);
+        //        let formattedDate = showtimeDate.toLocaleDateString('vi-VN');
+        //        let formattedTime = showtimeDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+        //        let roomInfoHtml = `
+        //    <div class="text-center fw-bold mb-3">
+        //        Phòng: ${response.RoomName} | Rạp: ${response.CinemaName} <br/>
+        //        Suất Chiếu: ${formattedDate} lúc ${formattedTime}
+        //    </div>`;
+        //        $('#roomInfo').html(roomInfoHtml);
+
+        //        // ✅ Xử lý ghế
+        //        let data = response.Seats;
+        //        let regularHtml = '', vipHtml = '', coupleHtml = '';
+
+        //        data.forEach(seat => {
+        //            seat.ShowtimeID = showtimeId;
+
+        //            let status = seat.IsOccupied ? 'btn-secondary' : 'btn-success';
+        //            let disabled = seat.IsOccupied ? 'disabled' : '';
+
+        //            let seatHtml = `<button
+        //        class="btn ${status} seat-button ${seat.SeatType === 'Couple' ? 'couple-seat-btn' : ''} ${seat.SeatType === 'VIP' ? 'vip-seat' : ''}"
+        //        data-seat='${JSON.stringify(seat)}'
+        //        ${disabled}
+        //    >${seat.SeatRow}${seat.SeatNumber}</button>`;
+
+        //            if (seat.SeatType === 'Regular') regularHtml += seatHtml;
+        //            else if (seat.SeatType === 'VIP') vipHtml += seatHtml;
+        //            else if (seat.SeatType === 'Couple') coupleHtml += seatHtml;
+        //        });
+
+        //        let finalHtml = `
+        //    <h3 class="text-center">Sơ đồ Ghế Thường</h3>
+        //    <div class="seat-map">${regularHtml}</div>
+
+        //    <h3 class="text-center mt-4">Sơ đồ Ghế VIP</h3>
+        //    <div class="seat-map">${vipHtml}</div>
+
+        //    <h3 class="text-center mt-4">Sơ đồ Ghế Đôi</h3>
+        //    <div class="couple-seat-map">${coupleHtml}</div>
+        //`;
+        //        $('#seatMap').html(finalHtml); // ❗ chỉ giữ dòng này
+
+        //        // 🔁 Highlight lại các ghế đã chọn
+        //        let currentSeats = selectedSeatsByShowtime[showtimeId] || [];
+        //        currentSeats.forEach(s => {
+        //            let button = $(`.seat-button[data-seat*='"SeatID":${s.SeatID}']`);
+        //            if (s.SeatType === 'Couple') {
+        //                button.removeClass('couple-seat-btn').addClass('btn-primary selected-couple');
+        //            } else {
+        //                button.removeClass('btn-success vip-seat').addClass('btn-primary');
+        //            }
+        //        });
+
+        //        // 👉 Cập nhật tổng số ghế & tiền toàn bộ
+        //        let allSelectedSeats = Object.values(selectedSeatsByShowtime).flat();
+        //        $('#seatCount').val(allSelectedSeats.length);
+        //        let total = allSelectedSeats.reduce((sum, s) => sum + s.Price, 0);
+        //        $('#totalPrice').val(total.toLocaleString() + ' VNĐ');
+
+        //        // 🎯 Gán sự kiện click cho từng ghế
+        //        $('.seat-button').off('click').on('click', function () {
+        //            let seat = JSON.parse($(this).attr('data-seat'));
+        //            let showtimeId = seat.ShowtimeID;
+
+        //            if (!selectedSeatsByShowtime[showtimeId]) {
+        //                selectedSeatsByShowtime[showtimeId] = [];
+        //            }
+
+        //            let currentSeats = selectedSeatsByShowtime[showtimeId];
+        //            let index = currentSeats.findIndex(s => s.SeatID === seat.SeatID);
+
+        //            if (index !== -1) {
+        //                currentSeats.splice(index, 1);
+        //                if (seat.SeatType === 'Couple') {
+        //                    $(this).removeClass('btn-primary selected-couple').addClass('couple-seat-btn');
+        //                } else if (seat.SeatType === 'VIP') {
+        //                    $(this).removeClass('btn-primary').addClass('vip-seat');
+        //                } else {
+        //                    $(this).removeClass('btn-primary').addClass('btn-success');
+        //                }
+        //            } else {
+        //                currentSeats.push({ ...seat });
+        //                if (seat.SeatType === 'Couple') {
+        //                    $(this).removeClass('couple-seat-btn').addClass('btn-primary selected-couple');
+        //                } else {
+        //                    $(this).removeClass('btn-success vip-seat').addClass('btn-primary');
+        //                }
+        //            }
+
+        //            // 👉 Cập nhật tổng lại
+        //            let allSelectedSeats = Object.values(selectedSeatsByShowtime).flat();
+        //            $('#seatCount').val(allSelectedSeats.length);
+        //            let total = allSelectedSeats.reduce((sum, s) => sum + s.Price, 0);
+        //            $('#totalPrice').val(total.toLocaleString() + ' VNĐ');
+        //        });
+
+        //        // ✅ Show modal
+        //        $('#seatModal').modal('show');
+        //    });
+        //}
+
+
+        function loadSeats(showtimeId) {
+            currentShowtimeId = showtimeId;
+
+            $.get('/SeatLoad/GetSeatMap', { showtimeId: showtimeId }, function (response) {
+                console.log(response);
+                if (response.error) {
+                    console.error("Lỗi khi load seat map:", response.message);
+                    $('#seatMap').html(`<div class="text-danger">${response.message}</div>`);
+                    return;
+                }
+                $('#seatMap').empty();
+
+                // ✅ Hiển thị thông tin phòng và rạp
+                let showtime = showtimeMap[showtimeId.toString()];
+                if (!showtime) {
+                    console.warn("Không tìm thấy thông tin suất chiếu trong showtimeMap cho ID:", showtimeId);
+                    $('#roomInfo').html(`<div class="text-danger fw-bold">Không tìm thấy thông tin suất chiếu.</div>`);
+                    return;
+                }
+
+                let showtimeDate = parseDateTime(showtime.StartTime);
+                let formattedDate = showtimeDate.toLocaleDateString('vi-VN');
+                let formattedTime = showtimeDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+                let roomInfoHtml = `
+            <div class="text-center fw-bold mb-3">
+                Phòng: ${response.RoomName} | Rạp: ${response.CinemaName} <br/>
+                Suất Chiếu: ${formattedDate} lúc ${formattedTime}
+            </div>`;
+                $('#roomInfo').html(roomInfoHtml);
+
+                // ✅ Bắt đầu dựng sơ đồ ghế từ layout + seats
+                let layout = response.Layout;
+                let seats = response.Seats; // dạng Dictionary: { "A1": { ... }, ... }
+
+                let renderedSeats = new Set();
+
+                layout.forEach(row => {
+                    let rowHtml = '<div class="d-flex justify-content-center mb-2">';
+
+                    row.forEach(code => {
+                        if (!code || code === "null") {
+                            rowHtml += '<div class="seat-space mx-1" style="width: 56px; height: 56px;"></div>';
+                            return;
+                        }
+
+                        // ⚠️ Nếu mã ghế đã render rồi thì bỏ qua
+                        if (renderedSeats.has(code)) return;
+                        renderedSeats.add(code);
+
+                        let seat = seats[code];
+                        if (!seat) return;
+
+                        seat.ShowtimeID = showtimeId;
+
+                        let status = seat.IsOccupied ? 'btn-secondary' : 'btn-success';
+                        let disabled = seat.IsOccupied ? 'disabled' : '';
+
+                        let extraClass = '';
+                        if (seat.SeatType === 'VIP') extraClass = 'vip-seat';
+                        else if (seat.SeatType === 'Couple') extraClass = 'couple-seat-btn';
+
+                        let seatJson = JSON.stringify(seat);
+
+                        rowHtml += `<button class="btn ${status} seat-button ${extraClass} mx-1"
+                                        data-seat='${seatJson}' ${disabled} style="width: 56px; height: 56px;">
+                                        ${code}
+                                    </button>`;
+                    });
+
+                    rowHtml += '</div>';
+                    $('#seatMap').append(rowHtml);
+                });
+
+                // 👇 Biến toàn cục zoom/pan
+                let zoomLevel = 1;
+                let panX = -6;
+                let panY = -6;
+                let isDragging = false;
+                let startX = 0, startY = 0;
+
+                const zoomTarget = document.getElementById("Zoom");
+                const wrapper = document.getElementById("seatMapWrapper");
+
+                // 🎯 Cập nhật vị trí zoom + pan
+                function applyTransform() {
+                    zoomTarget.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+                }
+
+                // ✅ Zoom bằng cuộn chuột
+                wrapper.addEventListener("wheel", function (e) {
+                    e.preventDefault();
+                    const delta = e.deltaY < 0 ? 0.1 : -0.1;
+                    zoomLevel = Math.max(0.5, Math.min(2.5, zoomLevel + delta));
+                    applyTransform();
+                });
+
+                // ✅ Pan bằng chuột kéo
+                wrapper.addEventListener("mousedown", function (e) {
+                    isDragging = true;
+                    startX = e.clientX - panX;
+                    startY = e.clientY - panY;
+                    zoomTarget.style.cursor = "grabbing";
+                });
+
+                wrapper.addEventListener("mousemove", function (e) {
+                    if (!isDragging) return;
+                    panX = e.clientX - startX;
+                    panY = e.clientY - startY;
+                    applyTransform();
+                });
+
+                wrapper.addEventListener("mouseup", function () {
+                    isDragging = false;
+                    zoomTarget.style.cursor = "grab";
+                });
+
+                // Tránh select text khi kéo
+                wrapper.addEventListener("mouseleave", function () {
+                    isDragging = false;
+                    zoomTarget.style.cursor = "grab";
+                });
+
+
+
+
+
+                // 🔁 Highlight lại các ghế đã chọn (nếu có)
+                let currentSeats = selectedSeatsByShowtime[showtimeId] || [];
+                currentSeats.forEach(s => {
+                    let button = $(`.seat-button[data-seat*='"SeatID":${s.SeatID}']`);
+                    if (s.SeatType === 'Couple') {
+                        button.removeClass('couple-seat-btn').addClass('btn-primary selected-couple');
+                    } else {
+                        button.removeClass('btn-success vip-seat').addClass('btn-primary');
+                    }
+                });
+
+                // 👉 Cập nhật tổng số ghế & tiền
+                let allSelectedSeats = Object.values(selectedSeatsByShowtime).flat();
+                $('#seatCount').val(allSelectedSeats.length);
+                let total = allSelectedSeats.reduce((sum, s) => sum + s.Price, 0);
+                $('#totalPrice').val(total.toLocaleString() + ' VNĐ');
+
+                // 🎯 Gán sự kiện click cho từng ghế
+                $('.seat-button').off('click').on('click', function () {
+                    let seat = JSON.parse($(this).attr('data-seat'));
+                    let showtimeId = seat.ShowtimeID;
+
+                    if (!selectedSeatsByShowtime[showtimeId]) {
+                        selectedSeatsByShowtime[showtimeId] = [];
+                    }
+
+                    let currentSeats = selectedSeatsByShowtime[showtimeId];
+                    let index = currentSeats.findIndex(s => s.SeatID === seat.SeatID);
+
+                    if (index !== -1) {
+                        currentSeats.splice(index, 1);
+                        if (seat.SeatType === 'Couple') {
+                            $(this).removeClass('btn-primary selected-couple').addClass('couple-seat-btn');
+                        } else if (seat.SeatType === 'VIP') {
+                            $(this).removeClass('btn-primary').addClass('vip-seat');
+                        } else {
+                            $(this).removeClass('btn-primary').addClass('btn-success');
+                        }
+                    } else {
+                        currentSeats.push({ ...seat });
+                        if (seat.SeatType === 'Couple') {
+                            $(this).removeClass('couple-seat-btn').addClass('btn-primary selected-couple');
+                        } else {
+                            $(this).removeClass('btn-success vip-seat').addClass('btn-primary');
+                        }
+                    }
+
+                    // 👉 Cập nhật tổng lại
+                    let allSelectedSeats = Object.values(selectedSeatsByShowtime).flat();
+                    $('#seatCount').val(allSelectedSeats.length);
+                    let total = allSelectedSeats.reduce((sum, s) => sum + s.Price, 0);
+                    $('#totalPrice').val(total.toLocaleString() + ' VNĐ');
+                });
+
+                // ✅ Show modal
+                $('#seatModal').modal('show');
+            });
+        }
+
+
+
+
+        function bookTickets() {
+            let hasSeat = false;
+
+            for (const showtimeId in selectedSeatsByShowtime) {
+                const seats = selectedSeatsByShowtime[showtimeId];
+                if (!seats || seats.length === 0) continue;
+
+                hasSeat = true;
+                const seatIDs = seats.map(s => s.SeatID);
+                const strURL = encodeURIComponent(window.location.href);
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Cart/AddCart',
+                    data: {
+                        showtimeId: showtimeId,
+                        seatIDs: seatIDs,
+                        strURL: strURL
+                    },
+                    traditional: true,
+                    success: function () {
+                        console.log(`✅ Ghế suất ${showtimeId} đã thêm vào giỏ`);
+                    },
+                    error: function () {
+                        alert(`❌ Lỗi khi thêm vé suất ${showtimeId}`);
+                    }
+                });
+            }
+
+            if (!hasSeat) {
+                alert('Vui lòng chọn ít nhất một ghế để đặt vé.');
+                return;
+            }
+
+            setTimeout(function () {
+                alert('🎉 Đã thêm tất cả vé vào giỏ hàng!');
+
+                // ✅ 1. Ẩn modal
+                $('#seatModal').modal('hide');
+
+                // ✅ 2. Reset biến lưu ghế
+                selectedSeatsByShowtime = {};
+
+                // ✅ 3. Reset tổng ghế và tiền
+                $('#seatCount').val(0);
+                $('#totalPrice').val('0 VNĐ');
+
+                // ✅ 4. Gỡ toàn bộ class đã chọn (ghế thường, VIP, đôi)
+                $('.seat-button').each(function () {
+                    $(this)
+                        .removeClass('btn-primary selected-couple')
+                        .removeClass('vip-seat')
+                        .removeClass('couple-seat-btn')
+                        .addClass('btn-success'); // trở lại mặc định
+                });
+
+            }, 500);
+        }
+
+
+
+    </script>
+}
+
+<style>
+    .brand-logo-card {
+        cursor: pointer;
+        transition: 0.3s;
+        border: 2px solid transparent;
+    }
+
+        .brand-logo-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .brand-logo-card.selected-brand {
+            border: 3px solid #0d6efd;
+            box-shadow: 0 0 10px #0d6efd88;
+            background-color: #f0f8ff;
+        }
+
+    .d-none {
+        display: none !important;
+    }
+
+    /* Cinema card */
+    #cinemaButtons .cinema-card {
+        width: 180px;
+        cursor: pointer;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+        #cinemaButtons .cinema-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        #cinemaButtons .cinema-card p {
+            margin: 0;
+            padding: 10px;
+            background-color: #fff;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        #cinemaButtons .cinema-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+    /* Showtime button */
+    #showtimeButtons button {
+        min-width: 200px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    #dayFilterGroup .btn {
+        margin: 3px;
+    }
+
+    #dayFilterGroup .btn-day {
+        border: none;
+        background: linear-gradient(145deg, #e0e0e0, #ffffff);
+        color: #333;
+        padding: 8px 16px;
+        margin-right: 8px;
+        border-radius: 20px;
+        transition: all 0.3s ease-in-out;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+        #dayFilterGroup .btn-day:hover {
+            background: linear-gradient(145deg, #0d6efd, #3a8bff);
+            color: white;
+            box-shadow: 0 4px 12px rgba(13,110,253,0.5);
+            transform: translateY(-2px);
+        }
+
+        #dayFilterGroup .btn-day.active {
+            background: #0d6efd;
+            color: white;
+            box-shadow: 0 0 0 2px #0b5ed7;
+        }
+
+
+    /* Seat Map Styling */
+    .seat-map {
+        display: grid;
+        grid-template-columns: repeat(10, 60px);
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .couple-seat-map {
+        display: grid;
+        grid-template-columns: repeat(5, 120px);
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .seat-button {
+        width: 60px;
+        height: 50px;
+        margin: 4px;
+        border-radius: 8px;
+        transition: 0.3s;
+        font-weight: 600;
+    }
+
+        .seat-button:hover:not(.btn-secondary) {
+            transform: scale(1.1);
+            opacity: 0.85;
+        }
+
+    .couple-seat-btn {
+        background-color: palevioletred;
+        width: 120px !important;
+        border: 2px solid transparent;
+    }
+
+        .couple-seat-btn:hover {
+            background-color: deeppink;
+        }
+
+    .selected-couple {
+        background-color: #0d6efd !important;
+        color: #fff;
+        width: 120px !important;
+        border: 2px solid transparent;
+    }
+
+    .vip-seat {
+        background-color: gold;
+        color: black;
+        border: 1px solid #aaa;
+    }
+
+        .vip-seat:hover {
+            background-color: goldenrod;
+            color: black;
+        }
+
+    .btn-primary, .btn-warning, .btn-danger {
+        border-radius: 10px;
+    }
+
+    .btn-map-fancy {
+        background: linear-gradient(to right, #0dcaf0, #0a58ca);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 999px;
+        box-shadow: 0 4px 10px rgba(13, 202, 240, 0.3);
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+    }
+
+        .btn-map-fancy i {
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-map-fancy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(13, 202, 240, 0.5);
+        }
+
+            .btn-map-fancy:hover i {
+                transform: scale(1.2);
+            }
+</style>

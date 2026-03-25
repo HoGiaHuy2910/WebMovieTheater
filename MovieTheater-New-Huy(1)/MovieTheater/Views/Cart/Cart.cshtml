@@ -1,0 +1,84 @@
+﻿@model IEnumerable<MovieTheater.Models.Cart>
+@using System.Linq
+@{
+    ViewBag.Title = "Your Cart";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="cart-section bg-light p-4 rounded shadow-sm mt-5 mb-5">
+    <div class="container">
+        <h2 class="text-center mb-4 fw-bold">🛒 Your Cart</h2>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center">
+                Your cart is currently empty.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive rounded shadow-sm">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Movie</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Seat</th>
+                            <th>Price (Vnd)</th>
+                            <th>City</th>
+                            <th>District</th>
+                            <th>Address</th>
+                            <th>Total (Vnd)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.MovieName</td>
+                                <td>@item.StartTime.ToString("MM/dd/yyyy HH:mm")</td>
+                                <td>@item.EndTime.ToString("MM/dd/yyyy HH:mm")</td>
+                                <td>Seat @item.Row - @item.SeatNumber</td>
+                                <td>@item.Price.ToString("0.0")</td>
+                                <td>@item.City</td>
+                                <td>@item.District</td>
+                                <td>@item.AddressDetails</td>
+                                <td class="fw-bold text-primary">@item.Total.ToString("0.0")</td>
+                                <td>
+                                    <a href="@Url.Action("CartDelete", "Cart", new { showtimeId = item.ShowtimeId, seatId = item.SeatId })"
+                                       class="btn btn-sm btn-danger">Delete</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light fw-semibold">
+                        <tr>
+                            <td colspan="6" class="text-end text-danger">Total Tickets:</td>
+                            <td colspan="4" class="text-start">@ViewBag.sumProductQuantity</td>
+                        </tr>
+                        <tr>
+                            <td colspan="6" class="text-end text-danger">Total Price:</td>
+                            <td colspan="4" class="text-start">@String.Format("{0:0,0}", ViewBag.Total) Vnd</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="@Url.Action("AllCartDelete", "Cart")" class="btn btn-outline-danger">
+                    <i class="bi bi-trash3-fill"></i> Clear Cart
+                </a>
+
+                <a href="@Url.Action("PlaceOrder", "Cart")" class="btn btn-success">
+                    <i class="bi bi-cart-check-fill"></i> Place Order
+                </a>
+                @*<a href="@Url.Action("vnpay_pay.aspx", "VNPAY/VNPAY_CS_ASPX")" class="btn btn-success">
+                        <i class="bi bi-cart-check-fill"></i> Place Order(VN_PAY)
+                    </a>*@
+            </div>
+        }
+    </div>
+</section>
+

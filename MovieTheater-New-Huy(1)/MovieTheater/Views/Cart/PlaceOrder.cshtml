@@ -1,0 +1,501 @@
+﻿@model IEnumerable<MovieTheater.Models.Cart>
+@{
+    ViewBag.Title = "Place Order";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var customer = (MovieTheater.Models.Customer)Session["User"];
+    decimal totalPrice = ViewBag.Total ?? 0;
+    int maxDiscount = 40000;
+    int usablePoints = customer != null ? Math.Min(customer.Points, maxDiscount / 1000) : 0;
+    decimal discountAmount = usablePoints * 1000;
+    var cartList = Session["Cart"] as List<MovieTheater.Models.Cart>;
+    var bookingList = new List<MovieTheater.Models.BookingItem>();
+
+    if (cartList != null && cartList.Count > 0)
+    {
+        foreach (var c in cartList)
+        {
+            var item = new MovieTheater.Models.BookingItem
+            {
+                MovieName = c.MovieName,
+                Showtime = c.StartTime.ToString("dd/MM/yyyy HH:mm"),
+                Room = "Phòng " + c.RoomId,
+                Seat = $"{c.Row}{c.SeatNumber}"
+            };
+
+            bookingList.Add(item);
+        }
+    }
+
+
+    // Convert to JSON → Base64
+    var json = Newtonsoft.Json.JsonConvert.SerializeObject(bookingList);
+    var base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+
+    var customerName = (customer.role == "staff") ? ViewBag.SelectedCustomerName : customer.CustomerName;
+    var customerId = (customer.role == "staff") ? ViewBag.SelectedCustomerId : customer.CustomerID;
+    var amount = totalPrice - ((ViewBag.UsePointsApplied as bool?) == true ? discountAmount : 0);
+}
+
+<div class="container my-5">
+    <div class="card shadow">
+        <div class="card-header text-white" style="background-color: #6c757d;">
+            <h3 class="mb-0">🎟️ Xác nhận Đặt vé</h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="mb-4 p-3 border rounded bg-light">
+                <div class="d-flex align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">👤 Thông tin khách hàng</h5>
+                    @if (customer.role == "staff")
+                    {
+                        <button type="button"
+                                class="btn bi bi-pencil-square p-2"
+                                style="background-color: transparent; color: #0d6efd;"
+                                data-bs-toggle="modal"
+                                data-bs-target="#customerModal">
+                        </button>
+                    }
+                </div>
+
+                @if (customer.role == "customer")
+                {
+                    <p><strong>Họ tên:</strong> @customer.CustomerName</p>
+                    <p><strong>Email:</strong> @customer.Email</p>
+                    <p><strong>Điện thoại:</strong> @customer.PhoneNumber</p>
+                    <p><strong>Điểm tích lũy:</strong> @customer.Points</p>
+                }
+                else if (customer.role == "staff")
+                {
+                    <span id="SelectedCustomerId" style="display:none;"></span>
+                    <p><strong>Họ tên:</strong> <span id="customerName">...</span></p>
+                    <p><strong>Email:</strong> <span id="customerEmail">...</span></p>
+                    <p><strong>Điện thoại:</strong> <span id="customerPhone">...</span></p>
+                    <p><strong>Điểm tích lũy:</strong> <span id="customerPoints">...</span></p>
+                }
+
+                <!-- Modal -->
+                <div class="modal fade" id="customerModal" tabindex="-1" aria-labelledby="customerModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Tìm khách hàng</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="text" id="searchInput" class="form-control mb-2" placeholder="Nhập Email hoặc SĐT" />
+                                <button id="searchBtn" class="btn btn-secondary mb-2">Tìm</button>
+                                <div id="searchResult" class="text-success fw-bold"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="confirmCustomer" class="btn btn-success" data-bs-dismiss="modal">Xác nhận</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="table-responsive mb-4">
+                <h5 class="fw-bold mb-3">🛒 Giỏ vé</h5>
+                <table class="table table-bordered text-center align-middle">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>🎬 Phim</th>
+                            <th>💺 Ghế</th>
+                            <th>🕒 Suất chiếu</th>
+                            <th>💰 Giá vé</th>
+                            <th>📊 Tổng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.MovieName</td>
+                                <td>@item.SeatId</td>
+                                <td>@item.StartTime.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@item.Price.ToString("N0") VND</td>
+                                <td>@item.Total.ToString("N0") VND</td>
+                            </tr>
+                        }
+                        <tr class="fw-bold text-danger">
+                            <td colspan="4" class="text-end">Tổng cộng:</td>
+                            <td>@String.Format("{0:N0}", totalPrice) VND</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            @using (Html.BeginForm("PlaceOrder", "Cart", FormMethod.Post))
+            {
+                if (customer != null && customer.Points > 0)
+                {
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" name="UsePoints" id="UsePoints" value="true" onclick="calculateTotal()">
+                        @if (customer.role == "staff")
+                        {
+                            <label class="form-check-label fw-bold text-primary" for="UsePoints">
+                                🎁 Sử dụng điểm (<span id="availablePoints">@customer.Points</span>) để giảm giá (1.000 VND / 1 điểm, tối đa 40.000 VND)
+                            </label>
+                        }
+                        else
+                        {
+                            <label class="form-check-label fw-bold text-primary" for="UsePoints">
+                                🎁 Sử dụng điểm (<span id="customerPoints">@customer.Points</span>) để giảm giá (1.000 VND / 1 điểm, tối đa 40.000 VND)
+                            </label>
+                        }
+
+
+                    </div>
+                    <input type="hidden" id="UsePointsHidden" value="false" />
+                }
+
+                <div class="alert alert-info fw-bold" id="payment-summary">
+                    💰 Tổng tiền: <span id="total">@totalPrice.ToString("N0")</span> VND<br />
+                    <span id="discount-area" style="display:none;">🎁 Giảm giá: -<span id="discount">@discountAmount.ToString("N0")</span> VND<br /></span>
+                    ✅ Cần thanh toán: <span class="text-danger" id="final">@totalPrice.ToString("N0")</span> VND
+                </div>
+
+                if (customer.role == "staff")
+                {
+                    <div class="alert alert-warning">
+                        <strong>Chú ý:</strong> Bạn đang đăng nhập với tư cách nhân viên. Vui lòng kiểm tra kỹ thông tin khách hàng trước khi đặt vé.
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold">💳 Phương thức thanh toán</h5>
+                        <select id="PaymentMethod" name="PaymentMethod" class="form-select" required>
+                            <option value="">-- Chọn phương thức thanh toán --</option>
+                            <option value="Banking">Chuyển khoản Online</option>
+                            <option value="Cash">Thanh toán tại quầy</option>
+                        </select>
+                    </div>
+                }
+                else if (customer.role == "customer")
+                {
+                    <div class="mb-4">
+                        <h5 class="fw-bold">💳 Phương thức thanh toán</h5>
+                        <select id="PaymentMethod" name="PaymentMethod" class="form-select" required>
+                            <option value="">-- Chọn phương thức thanh toán --</option>
+                            <option value="Banking">Chuyển khoản Online</option>
+                        </select>
+                    </div>
+                }
+                <!-- Nhóm radio: QR / VNPAY (ẩn ban đầu) -->
+                <div id="TransferOptions" style="display:none;" class="mt-2">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-check-label">
+                                <input type="radio" name="TransferMethod" value="QR" class="form-check-input"> Chuyển khoản QR
+                            </label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-check-label">
+                                <input type="radio" name="TransferMethod" value="VNPAY" class="form-check-input"> VNPAY
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Hiển thị QR Code -->
+                <div id="QRSection" class="mb-4" style="display:none;">
+                    <h5 class="fw-bold">📲 Quét mã QR để thanh toán</h5>
+                    <img src="@Url.Action("GenerateQRCode", "Cart", new {
+                        name = customerName,
+                        customerId = customerId,
+                        amount = amount,
+                        data = base64
+                    })" style="max-width: 250px;" />
+                    <p class="mt-2">
+                        💳 Vui lòng chuyển đúng số tiền:
+                        <span class="text-danger" id="qr-final">@totalPrice.ToString("N0")</span> VND
+                    </p>
+                </div>
+
+
+                <!-- Hiển thị nút VN_PAY -->
+                <div id="VnpayButton" style="display:none;">
+                    @{
+                        string orderId = DateTime.Now.ToString("yyyyMMddHHmmss") + new Random().Next(100, 999);
+                        string paymentUrl = Url.Content("~/VNPAY/VNPAY_CS_ASPX/vnpay_pay.aspx?amount=" + totalPrice + "&orderId=" + orderId);
+                    }
+                    <a href="@paymentUrl" class="btn btn-success">
+                        <i class="bi bi-cart-check-fill"></i> Thanh toán qua VN_PAY
+                    </a>
+                </div>
+                <div id="customer-warning" class="alert alert-warning d-none">
+                    Vui lòng chọn khách hàng trước khi đặt vé.
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="@Url.Action("Cart", "Cart")" class="btn btn-warning">
+                        <i class="bi bi-arrow-left"></i> Quay lại giỏ hàng
+                    </a>
+                    <!-- Nút xác nhận chỉ hiện khi chọn "Cash" -->
+                    <div id="confirmButtonWrapper" style="display: none;">
+                        <button id="btnConfirm" type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Xác nhận đặt vé
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+function calculateTotal() {
+    let usePoints = document.getElementById("UsePoints");
+    let total = @Convert.ToInt32(totalPrice);
+    let maxDiscount = 40000;
+
+    // ✅ Lấy điểm động (staff thì lấy từ khách hàng đã chọn)
+    let points = $('#UsePoints').data('points') ?? @customer.Points;
+
+    let usable = Math.min(points, maxDiscount / 1000);
+    let discount = usePoints.checked ? usable * 1000 : 0;
+    let final = total - discount;
+
+    if (usePoints.checked) {
+        document.getElementById("discount-area").style.display = 'block';
+    } else {
+        document.getElementById("discount-area").style.display = 'none';
+    }
+
+    document.getElementById("discount").innerText = discount.toLocaleString('en-US');
+    document.getElementById("final").innerText = final.toLocaleString('en-US');
+    document.getElementById("qr-final").innerText = final.toLocaleString('en-US');
+}
+
+$('#UsePoints').on('change', function () {
+    const isChecked = $(this).is(':checked');
+
+    // Gửi lên server để lưu vào session
+    $.ajax({
+        url: '@Url.Action("SetUsePoints", "Cart")',
+        type: 'POST',
+        data: { usePoints: isChecked },
+        success: function () {
+            console.log("✅ Đã lưu trạng thái sử dụng điểm vào session:", isChecked);
+        },
+        error: function () {
+            console.log("❌ Không thể lưu trạng thái sử dụng điểm");
+        }
+    });
+});
+
+
+
+        // Hiển thị QR hoặc VNPAY khi chọn hình thức chuyển khoản
+        $('#PaymentMethod').change(function () {
+            const method = $(this).val();
+
+            if (method === 'Banking') {
+                $('#TransferOptions').show(); // Hiện 2 radio QR/VNPAY
+                $('#QRSection').hide();
+                $('#VnpayButton').hide();
+            } else {
+                $('#TransferOptions').hide();
+                $('#QRSection').hide();
+                $('#VnpayButton').hide();
+            }
+        });
+
+        // Xử lý khi chọn QR hoặc VNPAY trong nhóm radio
+        $('input[name="TransferMethod"]').change(function () {
+            const selected = $(this).val();
+
+            if (selected === 'QR') {
+                $('#QRSection').show();
+                $('#VnpayButton').hide();
+            } else if (selected === 'VNPAY') {
+                $('#QRSection').hide();
+                $('#VnpayButton').show();
+            }
+        });
+
+
+
+        //chỉ hiện nút xác nhận khi chọn "Cash"
+        document.getElementById('PaymentMethod').addEventListener('change', function () {
+            const selected = this.value;
+            const confirmBtn = document.getElementById('confirmButtonWrapper');
+
+            if (selected === "Cash") {
+                confirmBtn.style.display = "block";
+            } else {
+                confirmBtn.style.display = "none";
+            }
+        });
+
+        //// Validate bắt buộc tick xác nhận đã chuyển khi chọn Banking
+        //$('form').submit(function (e) {
+        //    const paymentMethod = $('#PaymentMethod').val();
+        //    console.log("Payment Method:", paymentMethod);
+
+        //    if (!paymentMethod || paymentMethod === "") {
+        //        alert('Vui lòng chọn phương thức thanh toán!');
+        //        e.preventDefault();
+        //        return;
+        //    }
+
+        //    if (paymentMethod === 'Banking') {
+        //        if (!$('#Transferred').is(':checked')) {
+        //            alert('Vui lòng xác nhận bạn đã chuyển khoản!');
+        //            e.preventDefault();
+        //            return;
+        //        }
+        //    }
+        //});
+    </script>
+
+
+    <script>
+    //xử lý modal tìm kiểm customer
+    let selectedCustomer = null;
+
+    $('#searchBtn').on('click', function () {
+        let query = $('#searchInput').val().trim();
+        if (query === '') return;
+
+        $.ajax({
+            url: '@Url.Action("FindCustomer", "Cart")',
+            type: 'GET',
+            data: { keyword: query },
+            success: function (data) {
+                if (data && data.CustomerName) {
+                    selectedCustomer = data;
+                    $('#searchResult').html(`🔍 Tìm thấy: ${data.CustomerName}`);
+                } else {
+                    $('#searchResult').html("❌ Không tìm thấy khách hàng.");
+                }
+            },
+            error: function () {
+                $('#searchResult').html("⚠️ Lỗi khi tìm kiếm.");
+            }
+        });
+    });
+
+$('#confirmCustomer').on('click', function () {
+    if (selectedCustomer) {
+        // ✅ Cập nhật thông tin view
+        $('#customerName').text(selectedCustomer.CustomerName);
+        $('#customerEmail').text(selectedCustomer.Email);
+        $('#customerPhone').text(selectedCustomer.PhoneNumber);
+        $('#SelectedCustomerId').val(selectedCustomer.CustomerID);
+        $('#availablePoints').text(selectedCustomer.Points);
+        $('#UsePoints').data('points', selectedCustomer.Points);
+
+        // ✅ Gửi về server để lưu vào session
+        $.ajax({
+            url: '@Url.Action("SelectCustomer", "Cart")',
+            type: 'POST',
+            data: { emailOrPhone: selectedCustomer.Email },
+            success: function (res) {
+                if (!res.success) {
+                    alert(res.message);
+                } else {
+                    // ✅ Sau khi lưu vào session xong, reload lại trang PlaceOrder
+                    location.reload(); // Hoặc location.href = window.location.href;
+                }
+            }
+        });
+    }
+});
+
+
+    $(document).ready(function () {
+    var isStaff = '@(customer.role)' === 'staff';
+
+    if (isStaff) {
+        $.ajax({
+            url: '@Url.Action("GetSelectedCustomer", "Cart")',
+            type: 'GET',
+            success: function (res) {
+                if (res.success) {
+                    var customer = res.data;
+                    $('#customerName').text(customer.CustomerName);
+                    $('#customerEmail').text(customer.Email);
+                    $('#customerPhone').text(customer.PhoneNumber);
+                    $('#availablePoints').text(customer.Points);
+                    $('#UsePoints').data('points', customer.Points);
+                    $('#SelectedCustomerId').val(customer.CustomerID);
+
+                    // 👇 Gán lại vào label sử dụng điểm
+                    $('#customerPoints').text(customer.Points);
+                }
+            }
+        });
+    }
+});
+
+
+
+
+    //xử lý check customer đã chọn
+    function checkSelectedCustomer() {
+        $.ajax({
+            url: '@Url.Action("CheckSelectedCustomer", "Cart")',
+            type: 'GET',
+            success: function (data) {
+                if (!data.isSelected) {
+                    $('#customer-warning').removeClass('d-none');
+                    $('#btnConfirm').prop('disabled', true);
+                } else {
+                    $('#customer-warning').addClass('d-none');
+                    $('#btnConfirm').prop('disabled', false);
+                }
+            }
+        });
+    }
+
+
+    // 1. Kiểm tra ngay khi vừa vào trang
+    $(document).ready(function () {
+        checkSelectedCustomer();
+    });
+
+    // 2. Kiểm tra lại sau khi modal đóng
+    $('#customerModal').on('hide.bs.modal', function () {
+            checkSelectedCustomer();
+    });
+
+    setInterval(function () {
+    console.log("⏳ Đang kiểm tra QR...");
+
+    fetch("/QR/CheckStatus")
+        .then(res => res.json())
+        .then(data => {
+            console.log("Kết quả từ server:", data);
+
+            if (data.scanned) {
+                const role = '@customer.role';
+                const usePoints = document.getElementById("UsePointsHidden").value;
+                console.log("đây là staff với usepoint khách hàng là", usePoints);
+                if (role == 'staff') {
+                    const selectedCustomerId = document.getElementById("SelectedCustomerId");
+                    console.log("đây là staff với id khách hàng là", selectedCustomerId);
+                    if (selectedCustomerId) {
+                        console.log("🔁 Đang chuyển tới AutoPlaceOrder kèm ID:", selectedCustomerId);
+                        window.location.href = "/Cart/AutoPlaceOrder?usePoints=${usePoints}";
+                    }
+                    //else {
+                    //    alert("❌ Nhân viên chưa chọn khách hàng!");
+                    //}
+                } else {
+                    console.log("🔁 Đang chuyển tới AutoPlaceOrder không cần ID");
+                    window.location.href = "/Cart/AutoPlaceOrder";
+                }
+            }
+        });
+    }, 1000);
+
+
+    </script>
+}
+

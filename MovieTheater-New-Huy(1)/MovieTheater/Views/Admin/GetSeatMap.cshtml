@@ -1,0 +1,184 @@
+﻿@{
+    ViewBag.Title = "GetSeatMapView";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model int
+
+<div class="bg-light p-4 rounded shadow">
+    <h2 class="text-center">🎬 Đặt Vé Xem Phim 🎬</h2>
+    <div class="text-center my-3 fw-bold text-primary fs-5">
+        Suất chiếu: @ViewBag.StartDate lúc @ViewBag.StartTime <br />
+        Rạp: @ViewBag.CinemaName - Phòng: @ViewBag.RoomName
+    </div>
+
+
+    <h4 class="text-center">Ghế Thường</h4>
+    <div id="regularSeatMap" class="seat-map"></div>
+
+    <h4 class="text-center mt-4">Ghế VIP</h4>
+    <div id="vipSeatMap" class="seat-map"></div>
+
+    <h4 class="text-center mt-4">Ghế Đôi</h4>
+    <div id="coupleSeatMap" class="couple-seat-map"></div>
+
+    <!-- Thống kê ghế đã đặt -->
+    <div class="mt-5 text-center">
+        <h4 class="fw-semibold">🪑 Thống Kê Ghế</h4>
+        <div class="d-flex justify-content-center align-items-center gap-4 mt-3">
+            <div>
+                <label class="fw-semibold">Tổng số ghế:</label>
+                <input type="text" id="totalSeatCount" class="form-control text-center w-auto d-inline-block" readonly>
+            </div>
+            <label class="fw-semibold">Đã đặt:</label><br />
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle w-auto" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="bookedSummaryBtn">
+                    <span id="bookedCount">0</span> ghế
+                </button>
+                <ul class="dropdown-menu text-start px-3" style="min-width: 200px;">
+                    <li>Thường: <span id="regularBooked">0</span></li>
+                    <li>VIP: <span id="vipBooked">0</span></li>
+                    <li>Đôi: <span id="coupleBooked">0</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="text-center mt-3">
+        <a href="@Url.Action("Statistics", "Admin")" class="btn btn-outline-primary">Back to Showtime List</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let showtimeId = @Model;
+
+            $.get("/Admin/GetSeatMapData", { showtimeId: showtimeId }, function (response) {
+                let regularHtml = "", vipHtml = "", coupleHtml = "";
+
+                // Biến đếm
+                let totalSeats = response.Seats.length;
+                let bookedSeats = 0;
+                let regularBooked = 0;
+                let vipBooked = 0;
+                let coupleBooked = 0;
+
+                response.Seats.forEach(seat => {
+                    let isOccupied = seat.IsOccupied;
+                    let disabledClass = isOccupied ? "btn-danger disabled" : "btn-outline-primary";
+
+                    if (isOccupied) {
+                        bookedSeats++;
+                        if (seat.SeatType === "Regular") regularBooked++;
+                        else if (seat.SeatType === "VIP") vipBooked++;
+                        else if (seat.SeatType === "Couple") coupleBooked++;
+                    }
+
+                    if (seat.SeatType === "Regular") {
+                        regularHtml += `<button class="seat-button regular-seat btn ${disabledClass}" data-id="${seat.SeatID}" data-type="Regular">${seat.SeatRow}${seat.SeatNumber}</button>`;
+                    } else if (seat.SeatType === "VIP") {
+                        vipHtml += `<button class="seat-button vip-seat btn ${disabledClass}" data-id="${seat.SeatID}" data-type="VIP">${seat.SeatRow}${seat.SeatNumber}</button>`;
+                    } else if (seat.SeatType === "Couple") {
+                        coupleHtml += `<button class="couple-seat-btn btn ${disabledClass}" data-id="${seat.SeatID}" data-type="Couple">${seat.SeatRow}${seat.SeatNumber}</button>`;
+                    }
+                });
+
+                // Hiển thị sơ đồ
+                $('#regularSeatMap').html(regularHtml);
+                $('#vipSeatMap').html(vipHtml);
+                $('#coupleSeatMap').html(coupleHtml);
+
+                // Cập nhật thống kê
+                $('#totalSeatCount').val(totalSeats);
+                $('#bookedCount').text(bookedSeats);
+                $('#regularBooked').text(regularBooked);
+                $('#vipBooked').text(vipBooked);
+                $('#coupleBooked').text(coupleBooked);
+            });
+
+        });
+
+    </script>
+}
+<style>
+    /* Layout */
+    .seat-map, .couple-seat-map {
+        display: grid;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .seat-map {
+        grid-template-columns: repeat(10, 60px);
+    }
+
+    .couple-seat-map {
+        grid-template-columns: repeat(5, 120px);
+    }
+
+    /* Seat button base */
+    .seat-button, .couple-seat-btn {
+        height: 50px;
+        font-weight: bold;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+        /* Ghế thường */
+        .seat-button.regular-seat {
+            background-color: #28a745; /* xanh lá cây */
+            color: white;
+        }
+
+            .seat-button.regular-seat:hover:not(.btn-secondary) {
+                background-color: #218838;
+            }
+
+
+    /* VIP */
+    .vip-seat {
+        background-color: gold;
+        border: 2px solid #cc9900;
+        color: black;
+    }
+
+    /* Ghế đôi */
+    .couple-seat-btn {
+        width: 120px !important;
+        background-color: palevioletred;
+        border: 2px solid #d63384;
+        color: white;
+    }
+
+        .couple-seat-btn:hover:not(.disabled) {
+            background-color: deeppink;
+        }
+
+    /* Hover effect */
+    .seat-button:hover:not(.disabled),
+    .vip-seat:hover:not(.disabled) {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+
+    /* Đã đặt */
+    .btn-danger.disabled {
+        background-color: #dc3545;
+        color: #fff;
+        opacity: 0.8;
+        cursor: not-allowed;
+    }
+
+    /* Ghế đang chọn (ví dụ toggle sau này) */
+    .selected {
+        background-color: #0d6efd !important;
+        color: #fff !important;
+        border: 2px solid #0056b3 !important;
+    }
+
+    /* Confirm button */
+    #confirmSelection {
+        display: block;
+        margin: 0 auto;
+        margin-top: 20px;
+    }
+</style>

@@ -1,0 +1,35 @@
+﻿@{
+    ViewBag.Title = "Review";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model MovieTheater.Models.ReviewViewModel
+
+<h2>Đánh giá phim</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<form method="post">
+    <div class="form-group">
+        <label for="Rating">Đánh giá</label>
+        <select class="form-control" id="Rating" name="Rating" required>
+            <option value="2">1 - Rất tệ</option>       <!-- 1*2 = 2 -->
+            <option value="4">2 - Tệ</option>           <!-- 2*2 = 4 -->
+            <option value="6">3 - Bình thường</option>  <!-- 3*2 = 6 -->
+            <option value="8">4 - Tốt</option>          <!-- 4*2 = 8 -->
+            <option value="10">5 - Rất tốt</option>     <!-- 5*2 = 10 -->
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="Description">Mô tả</label>
+        <textarea class="form-control" id="Description" name="Description" rows="4" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+</form>

@@ -1,0 +1,524 @@
+﻿@{
+    ViewBag.Title = "Statistics";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var showtimes = ViewBag.Showtimes as IPagedList<MovieTheater.Models.Showtime>;
+    var movies = ViewBag.Movies as IPagedList<MovieTheater.Models.Movie>;
+    var rooms = ViewBag.Rooms as IPagedList<MovieTheater.Models.Room>;
+    var cinemas = ViewBag.Cinemas as IPagedList<MovieTheater.Models.Cinema>;
+    var seats = ViewBag.SeatList as IPagedList<MovieTheater.Models.Seat>;
+
+}
+@using PagedList.Mvc
+@using PagedList
+
+<style>
+    section.statistics-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+        section.statistics-container h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+    .stat-section {
+        background-color: #f9f9f9;
+        padding: 20px;
+        margin-bottom: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        display: none;
+    }
+
+        .stat-section.active {
+            display: block;
+        }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+    }
+
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        table th {
+            background-color: #2980b9;
+            color: #fff;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        table tr:hover {
+            background-color: #e0f7fa;
+        }
+
+    select {
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        width: 250px;
+        font-size: 16px;
+    }
+</style>
+
+<section class="statistics-container">
+    <h2>📊 Thống kê Hệ Thống Rạp Phim</h2>
+
+    <!-- Dropdown chọn loại -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <select id="statType" name="statType" onchange="onStatTypeChange()">
+            <option value="">-- Chọn loại thống kê --</option>
+            <option value="showtime" @(ViewBag.StatType == "showtime" ? "selected" : "")>Lịch Chiếu</option>
+            <option value="movie" @(ViewBag.StatType == "movie" ? "selected" : "")>Phim</option>
+            <option value="room" @(ViewBag.StatType == "room" ? "selected" : "")>Phòng Chiếu</option>
+            <option value="cinema" @(ViewBag.StatType == "cinema" ? "selected" : "")>Rạp Chiếu</option>
+            <option value="seat" @(ViewBag.StatType == "seat" ? "selected" : "")>Ghế</option>
+        </select>
+    </div>
+
+
+    <!-- Bảng thống kê lịch chiếu -->
+    <div class="stat-section" id="showtimeSection">
+        <a href="@Url.Action("Create", "Admin")" class="btn btn-warning btn-sm">Add</a>
+
+        <h3>📅 Thống kê Lịch Chiếu</h3>
+        <table class="table table-bordered table-striped text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Showtime ID</th>
+                    <th>Movie ID</th>
+                    <th>Room ID</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (showtimes != null)//&& showtimes.Any()
+                {
+                    foreach (var s in showtimes)
+                    {
+                        <tr>
+                            <td>@s.ShowtimeID</td>
+                            <td>@s.MovieID</td>
+                            <td>@s.RoomID</td>
+                            <td>@s.StartTime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@s.EndTime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <a href="@Url.Action("Edit", "Admin", new { Showtimeid = s.ShowtimeID })" class="btn btn-warning btn-sm">Edit</a>
+                                <a href="@Url.Action("DeleteShowtime", "Admin", new { Showtimeid = s.ShowtimeID })" class="btn btn-warning btn-sm">Delete</a>
+                                <a href="@Url.Action("ManageTickets", "Admin", new { showtimeId = s.ShowtimeID })" class="btn btn-warning btn-sm">Ticket</a>
+                                <a href="@Url.Action("GetSeatMapView", "Admin", new { showtimeId = s.ShowtimeID })" class="btn btn-warning btn-sm">SeatBookingMap</a>
+
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6">Không có dữ liệu lịch chiếu</td></tr>
+                }
+            </tbody>
+        </table>
+        @*@Html.PagedListPager((IPagedList)ViewBag.Showtimes, page => Url.Action("Statistics", new
+        {
+            pageShowtime = page,
+            pageMovie = ViewBag.CurrentMoviePage,
+            pageRoom = ViewBag.CurrentRoomPage,
+            statType = "showtime"
+        }))*@
+        @{
+            var pagedList = (IPagedList)ViewBag.Showtimes;
+        }
+        @if (pagedList.PageCount > 1)
+        {
+            <ul class="pagination justify-content-center">
+                @if (pagedList.HasPreviousPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = pagedList.PageNumber - 1, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage, statType = "showtime" })">«</a>
+                    </li>
+                }
+
+                @for (int i = 1; i <= pagedList.PageCount; i++)
+                {
+                    <li class="page-item @(i == pagedList.PageNumber ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = i, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage, statType = "showtime" })">@i</a>
+                    </li>
+                }
+
+                @if (pagedList.HasNextPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = pagedList.PageNumber + 1, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage, statType = "showtime" })">»</a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <!-- Bảng thống kê phim -->
+    <div class="stat-section" id="movieSection">
+        <a href="@Url.Action("CreateMovie", "Admin")" class="btn btn-warning btn-sm">Add</a>
+
+        <h3>🎬 Danh sách Phim</h3>
+        <table>
+            <tr>
+                <th>Movie ID</th>
+                <th>Tên Phim</th>
+                <th>Thể Loại</th>
+                <th>Thời Lượng (phút)</th>
+                <th>Ngày Khởi Chiếu</th>
+                <th>Action</th>
+            </tr>
+            @if (movies != null)//&& movies.Any()
+            {
+                foreach (var m in movies)
+                {
+                    <tr>
+                        <td>@m.MovieID</td>
+                        <td>@m.MovieName</td>
+                        <td>@m.Genre</td>
+                        <td>@m.Duration</td>
+                        <td>@m.ReleaseDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <a href="@Url.Action("EditMovie", "Admin", new { MovieID = m.MovieID })" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="@Url.Action("DeleteMovie", "Admin", new { MovieID = m.MovieID })" class="btn btn-warning btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="6">Không có dữ liệu phim</td></tr>
+            }
+        </table>
+        @*@Html.PagedListPager((IPagedList)ViewBag.Movies, page => Url.Action("Statistics", new
+        {
+            pageMovie = page,
+            pageShowtime = ViewBag.CurrentShowtimePage,
+            pageRoom = ViewBag.CurrentRoomPage,
+            statType = "movie"
+        }))*@
+
+        @{
+            var moviePagedList = (IPagedList)ViewBag.Movies;
+        }
+        @if (moviePagedList.PageCount > 1)
+        {
+            <ul class="pagination justify-content-center">
+                @if (moviePagedList.HasPreviousPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = moviePagedList.PageNumber - 1, pageRoom = ViewBag.CurrentRoomPage, statType = "movie" })">«</a>
+                    </li>
+                }
+
+                @for (int i = 1; i <= moviePagedList.PageCount; i++)
+                {
+                    <li class="page-item @(i == moviePagedList.PageNumber ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = i, pageRoom = ViewBag.CurrentRoomPage, statType = "movie" })">@i</a>
+                    </li>
+                }
+
+                @if (moviePagedList.HasNextPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = moviePagedList.PageNumber + 1, pageRoom = ViewBag.CurrentRoomPage, statType = "movie" })">»</a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <!-- Bảng thống kê phòng chiếu -->
+    <div class="stat-section" id="roomSection">
+        <h3>🏠 Danh sách Phòng Chiếu</h3>
+        <table>
+            <tr>
+                <th>Room ID</th>
+                <th>Tên Phòng</th>
+                <th>Sức chứa</th>
+                <th>Action</th>
+            </tr>
+            @if (rooms != null)//&& rooms.Any()
+            {
+                foreach (var r in rooms)
+                {
+                    <tr>
+                        <td>@r.RoomID</td>
+                        <td>@r.RoomName</td>
+                        <td>@r.SeatCapacity</td>
+                        <td>
+                            <a href="@Url.Action("EditRoom", "Admin", new { RoomID = r.RoomID })" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="@Url.Action("EditLayout", "Admin", new { RoomID = r.RoomID })" class="btn btn-warning btn-sm">Edit SeatLayout</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr><td colspan="4">Không có dữ liệu phòng chiếu</td></tr>
+            }
+        </table>
+        @*@Html.PagedListPager((IPagedList)ViewBag.Rooms, page => Url.Action("Statistics", new
+            {
+                pageRoom = page,
+                pageShowtime = ViewBag.CurrentShowtimePage,
+                pageMovie = ViewBag.CurrentMoviePage,
+                statType = "room"
+            }))*@
+        @{
+            var roomPagedList = (IPagedList)ViewBag.Rooms;
+        }
+        @if (roomPagedList.PageCount > 1)
+        {
+            <ul class="pagination justify-content-center">
+                @if (roomPagedList.HasPreviousPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = roomPagedList.PageNumber - 1, statType = "room" })">«</a>
+                    </li>
+                }
+
+                @for (int i = 1; i <= roomPagedList.PageCount; i++)
+                {
+                    <li class="page-item @(i == roomPagedList.PageNumber ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = i, statType = "room" })">@i</a>
+                    </li>
+                }
+
+                @if (roomPagedList.HasNextPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = roomPagedList.PageNumber + 1, statType = "room" })">»</a>
+                    </li>
+                }
+            </ul>
+        }
+
+
+    </div>
+
+    <!-- Bảng thống kê rạp chiếu -->
+    <div class="stat-section" id="cinemaSection">
+        <h3>🏢 Danh sách Rạp Chiếu</h3>
+        <a href="@Url.Action("CreateCinema", "Admin")" class="btn btn-warning btn-sm">Add</a>
+        <table>
+            <thead>
+                <tr>
+                    <th>Cinema ID</th>
+                    <th>Tên Rạp</th>
+                    <th>Thành Phố</th>
+                    <th>Quận/Huyện</th>
+                    <th>Địa Chỉ</th>
+                    <th>Logo</th>
+                    <th>Tọa độ</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (cinemas != null)
+                {
+                    foreach (var c in cinemas)
+                    {
+                        <tr>
+                            <td>@c.CinemaID</td>
+                            <td>@c.CinemaName</td>
+                            <td>@c.City</td>
+                            <td>@c.District</td>
+                            <td>@c.AddressDetail</td>
+                            <td><img src="@Url.Content(c.CinemaLogo)" alt="Logo" style="width: 60px;" /></td>
+                            <td>@c.Latitude, @c.Longitude</td>
+                            <td>
+                                <a href="@Url.Action("DeleteCinema", "Admin", new { cinemaId = c.CinemaID })" class="btn btn-warning btn-sm">Delete</a>
+                                <a href="@Url.Action("EditCinema", "Admin", new { id = c.CinemaID })" class="btn btn-warning btn-sm">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="8">Không có dữ liệu rạp chiếu</td></tr>
+                }
+            </tbody>
+        </table>
+
+        @{
+            var cinemaPagedList = (IPagedList)ViewBag.Cinemas;
+        }
+        @if (cinemaPagedList.PageCount > 1)
+        {
+            <ul class="pagination d-flex justify-content-center">
+                @if (cinemaPagedList.HasPreviousPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageCinema = cinemaPagedList.PageNumber - 1, pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage, statType = "cinema" })">«</a>
+                    </li>
+                }
+                @for (int i = 1; i <= cinemaPagedList.PageCount; i++)
+                {
+                    <li class="page-item @(i == cinemaPagedList.PageNumber ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageCinema = i, pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage, statType = "cinema" })">@i</a>
+                    </li>
+                }
+                @if (cinemaPagedList.HasNextPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Statistics", new { pageCinema = cinemaPagedList.PageNumber + 1, pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage, statType = "cinema" })">»</a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+
+    <!-- ✅ Sửa phần bảng ghế -->
+    <div class="stat-section active" id="seatSection">
+
+        <h3>💺 Danh sách Ghế</h3>
+        <div style="margin-bottom: 15px;">
+            <a href="@Url.Action("AddSeat", "Admin")" class="btn btn-success btn-sm">➕ Thêm Ghế</a>
+            <table>
+                <tr>
+                    <th>Seat ID</th>
+                    <th>Phòng</th>
+                    <th>Hàng</th>
+                    <th>Số</th>
+                    <th>Loại</th>
+                    <th>Giá</th>
+                    <th>Action</th>
+                </tr>
+                @if (seats != null && seats.Count > 0)
+                {
+                    foreach (var seat in seats)
+                    {
+                        <tr>
+                            <td>@seat.SeatID</td>
+                            <td>@seat.RoomID</td>
+                            <td>@seat.SeatRow</td>
+                            <td>@seat.SeatNumber</td>
+                            <td>@seat.SeatType</td>
+                            <td>@seat.Price.ToString("N0") ₫</td>
+                            <td>
+                                <a href="@Url.Action("EditSeat", "Admin", new { id = seat.SeatID })" class="btn btn-warning btn-sm">Sửa</a>
+                                <a href="@Url.Action("DeleteSeat", "Admin", new { id = seat.SeatID })" class="btn btn-danger btn-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa ghế này?');">Xóa</a>
+                            </td> <!-- Thêm dòng này -->
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6">Không có dữ liệu ghế</td></tr>
+                }
+            </table>
+
+            @if (seats != null && seats.PageCount > 1)
+            {
+                <div class="pagination text-center">
+                    <ul class="pagination">
+                        @if (seats.HasPreviousPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Statistics", new {
+                            statType = "seat",
+                            pageShowtime = ViewBag.CurrentShowtimePage,
+                            pageMovie = ViewBag.CurrentMoviePage,
+                            pageRoom = ViewBag.CurrentRoomPage,
+                            pageSeat = seats.PageNumber - 1
+                        })">«</a>
+                            </li>
+                        }
+                        @{
+                            int startPage = Math.Max(1, seats.PageNumber - 2);
+                            int endPage = Math.Min(seats.PageCount, seats.PageNumber + 2);
+                        }
+
+                        @if (startPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Statistics", new { statType = "seat", pageSeat = 1, pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage })">1</a>
+                            </li>
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        }
+
+                        @for (int i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == seats.PageNumber ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Statistics", new { statType = "seat", pageSeat = i, pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage })">@i</a>
+                            </li>
+                        }
+
+                        @if (endPage < seats.PageCount)
+                        {
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Statistics", new { statType = "seat", pageSeat = seats.PageCount, pageShowtime = ViewBag.CurrentShowtimePage, pageMovie = ViewBag.CurrentMoviePage, pageRoom = ViewBag.CurrentRoomPage })">@seats.PageCount</a>
+                            </li>
+                        }
+
+                        @if (seats.HasNextPage)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Statistics", new {
+                            statType = "seat",
+                            pageShowtime = ViewBag.CurrentShowtimePage,
+                            pageMovie = ViewBag.CurrentMoviePage,
+                            pageRoom = ViewBag.CurrentRoomPage,
+                            pageSeat = seats.PageNumber + 1
+                        })">»</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+
+</section>
+
+<!-- JS xử lý hiển thị -->
+<script>
+    function showSection() {
+        var type = document.getElementById("statType").value;
+        document.getElementById("showtimeSection").classList.remove("active");
+        document.getElementById("movieSection").classList.remove("active");
+        document.getElementById("roomSection").classList.remove("active");
+        document.getElementById("cinemaSection").classList.remove("active"); 
+        document.getElementById("seatSection").classList.remove("active");
+
+        if (type === "showtime") {
+            document.getElementById("showtimeSection").classList.add("active");
+        } else if (type === "movie") {
+            document.getElementById("movieSection").classList.add("active");
+        } else if (type === "room") {
+            document.getElementById("roomSection").classList.add("active");
+        } else if (type === "cinema") {
+            document.getElementById("cinemaSection").classList.add("active");
+        } else if (type === "seat") {
+            document.getElementById("seatSection").classList.add("active");
+        }
+    }
+
+    function onStatTypeChange() {
+        var type = document.getElementById("statType").value;
+        if (type) {
+            window.location.href = '@Url.Action("Statistics", "Admin")' + '?statType=' + type;
+        }
+    }
+    // Gọi khi load trang để giữ nguyên section đã chọn
+    window.onload = showSection;
+</script>
+

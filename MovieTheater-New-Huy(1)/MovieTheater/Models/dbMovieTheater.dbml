@@ -1,0 +1,184 @@
+﻿<?xml version="1.0" encoding="utf-8"?><Database Name="MovieTheaterWeb_fixed_Huy" Class="dbMovieTheaterDataContext" xmlns="http://schemas.microsoft.com/linqtosql/dbml/2007">
+  <Table Name="dbo.Movie" Member="Movies">
+    <Type Name="Movie">
+      <Column Name="MovieID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="MovieName" Type="System.String" DbType="NVarChar(200) NOT NULL" CanBeNull="false" />
+      <Column Name="Genre" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Duration" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ReleaseDate" Type="System.DateTime" DbType="Date NOT NULL" CanBeNull="false" />
+      <Column Name="Description" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
+      <Column Name="Rating" Type="System.Decimal" DbType="Decimal(3,2)" CanBeNull="true" />
+      <Column Name="PosterURL" Type="System.String" DbType="NVarChar(500)" CanBeNull="true" />
+      <Column Name="Trailer" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Association Name="Movie_Review" Member="Reviews" ThisKey="MovieID" OtherKey="MovieID" Type="Review" />
+      <Association Name="Movie_Review1" Member="Reviews1" ThisKey="MovieID" OtherKey="MovieID" Type="Review" />
+      <Association Name="Movie_Showtime" Member="Showtimes" ThisKey="MovieID" OtherKey="MovieID" Type="Showtime" />
+      <Association Name="Movie_Showtime1" Member="Showtimes1" ThisKey="MovieID" OtherKey="MovieID" Type="Showtime" />
+      <Association Name="Movie_CustomerMovieAction" Member="CustomerMovieActions" ThisKey="MovieID" OtherKey="MovieID" Type="CustomerMovieAction" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Review" Member="Reviews">
+    <Type Name="Review">
+      <Column Name="ReviewID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="CustomerID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="MovieID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="Rating" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Description" Type="System.String" DbType="NVarChar(1000)" CanBeNull="true" />
+      <Column Name="ParentReviewID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Likes" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="DateCreated" Type="System.DateTime" DbType="DateTime NOT NULL" CanBeNull="false" />
+      <Column Name="LikedUsers" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Association Name="Review_Review" Member="Reviews" ThisKey="ReviewID" OtherKey="ParentReviewID" Type="Review" />
+      <Association Name="Movie_Review" Member="Movie" ThisKey="MovieID" OtherKey="MovieID" Type="Movie" IsForeignKey="true" />
+      <Association Name="Movie_Review1" Member="Movie1" ThisKey="MovieID" OtherKey="MovieID" Type="Movie" IsForeignKey="true" />
+      <Association Name="Review_Review" Member="Review1" ThisKey="ParentReviewID" OtherKey="ReviewID" Type="Review" IsForeignKey="true" />
+      <Association Name="Customer_Review" Member="Customer" ThisKey="CustomerID" OtherKey="CustomerID" Type="Customer" IsForeignKey="true" />
+      <Association Name="Customer_Review1" Member="Customer1" ThisKey="CustomerID" OtherKey="CustomerID" Type="Customer" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Seat" Member="Seats">
+    <Type Name="Seat">
+      <Column Name="SeatID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="RoomID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="SeatRow" Type="System.Char" DbType="Char(1) NOT NULL" CanBeNull="false" />
+      <Column Name="SeatNumber" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="SeatType" Type="System.String" DbType="VarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="Price" Type="System.Decimal" DbType="Decimal(10,2) NOT NULL" CanBeNull="false" />
+      <Association Name="Seat_SeatBooking" Member="SeatBookings" ThisKey="SeatID" OtherKey="SeatID" Type="SeatBooking" />
+      <Association Name="Seat_SeatBooking1" Member="SeatBookings1" ThisKey="SeatID" OtherKey="SeatID" Type="SeatBooking" />
+      <Association Name="Seat_Ticket" Member="Tickets" ThisKey="SeatID" OtherKey="SeatID" Type="Ticket" />
+      <Association Name="Seat_Ticket1" Member="Tickets1" ThisKey="SeatID" OtherKey="SeatID" Type="Ticket" />
+      <Association Name="Room_Seat" Member="Room" ThisKey="RoomID" OtherKey="RoomID" Type="Room" IsForeignKey="true" />
+      <Association Name="Room_Seat1" Member="Room1" ThisKey="RoomID" OtherKey="RoomID" Type="Room" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.SeatBooking" Member="SeatBookings">
+    <Type Name="SeatBooking">
+      <Column Name="SeatBookingID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="ShowtimeID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="SeatID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="IsOccupied" Type="System.Boolean" DbType="Bit NOT NULL" CanBeNull="false" />
+      <Association Name="Seat_SeatBooking" Member="Seat" ThisKey="SeatID" OtherKey="SeatID" Type="Seat" IsForeignKey="true" />
+      <Association Name="Seat_SeatBooking1" Member="Seat1" ThisKey="SeatID" OtherKey="SeatID" Type="Seat" IsForeignKey="true" />
+      <Association Name="Showtime_SeatBooking" Member="Showtime" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="Showtime" IsForeignKey="true" />
+      <Association Name="Showtime_SeatBooking1" Member="Showtime1" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="Showtime" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Showtime" Member="Showtimes">
+    <Type Name="Showtime">
+      <Column Name="ShowtimeID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="RoomID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="MovieID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="StartTime" Type="System.DateTime" DbType="DateTime NOT NULL" CanBeNull="false" />
+      <Column Name="EndTime" Type="System.DateTime" DbType="DateTime NOT NULL" CanBeNull="false" />
+      <Association Name="Showtime_SeatBooking" Member="SeatBookings" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="SeatBooking" />
+      <Association Name="Showtime_SeatBooking1" Member="SeatBookings1" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="SeatBooking" />
+      <Association Name="Showtime_Ticket" Member="Tickets" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="Ticket" />
+      <Association Name="Showtime_Ticket1" Member="Tickets1" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="Ticket" />
+      <Association Name="Movie_Showtime" Member="Movie" ThisKey="MovieID" OtherKey="MovieID" Type="Movie" IsForeignKey="true" />
+      <Association Name="Movie_Showtime1" Member="Movie1" ThisKey="MovieID" OtherKey="MovieID" Type="Movie" IsForeignKey="true" />
+      <Association Name="Room_Showtime" Member="Room" ThisKey="RoomID" OtherKey="RoomID" Type="Room" IsForeignKey="true" />
+      <Association Name="Room_Showtime1" Member="Room1" ThisKey="RoomID" OtherKey="RoomID" Type="Room" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Ticket" Member="Tickets">
+    <Type Name="Ticket">
+      <Column Name="TicketID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="TransactionID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="ShowtimeID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="SeatID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="BookingTime" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="Price" Type="System.Decimal" DbType="Decimal(10,2) NOT NULL" CanBeNull="false" />
+      <Association Name="Seat_Ticket" Member="Seat" ThisKey="SeatID" OtherKey="SeatID" Type="Seat" IsForeignKey="true" />
+      <Association Name="Seat_Ticket1" Member="Seat1" ThisKey="SeatID" OtherKey="SeatID" Type="Seat" IsForeignKey="true" />
+      <Association Name="Showtime_Ticket" Member="Showtime" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="Showtime" IsForeignKey="true" />
+      <Association Name="Showtime_Ticket1" Member="Showtime1" ThisKey="ShowtimeID" OtherKey="ShowtimeID" Type="Showtime" IsForeignKey="true" />
+      <Association Name="Transaction_Ticket" Member="Transaction" ThisKey="TransactionID" OtherKey="TransactionID" Type="Transaction" IsForeignKey="true" />
+      <Association Name="Transaction_Ticket1" Member="Transaction1" ThisKey="TransactionID" OtherKey="TransactionID" Type="Transaction" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.[Transaction]" Member="Transactions">
+    <Type Name="Transaction">
+      <Column Name="TransactionID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="CustomerID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="PurchaseDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="PaymentMethod" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="TotalPrice" Type="System.Decimal" DbType="Decimal(10,2) NOT NULL" CanBeNull="false" />
+      <Column Name="IsPayment" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="Status" Type="System.String" DbType="NVarChar(50)" CanBeNull="true" />
+      <Association Name="Transaction_Ticket" Member="Tickets" ThisKey="TransactionID" OtherKey="TransactionID" Type="Ticket" />
+      <Association Name="Transaction_Ticket1" Member="Tickets1" ThisKey="TransactionID" OtherKey="TransactionID" Type="Ticket" />
+      <Association Name="Customer_Transaction" Member="Customer" ThisKey="CustomerID" OtherKey="CustomerID" Type="Customer" IsForeignKey="true" />
+      <Association Name="Customer_Transaction1" Member="Customer1" ThisKey="CustomerID" OtherKey="CustomerID" Type="Customer" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.CustomerCheckInHistory" Member="CustomerCheckInHistories">
+    <Type Name="CustomerCheckInHistory">
+      <Column Name="ID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="CustomerID" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="CheckInDate" Type="System.DateTime" DbType="Date NOT NULL" CanBeNull="false" />
+      <Association Name="Customer_CustomerCheckInHistory" Member="Customer" ThisKey="CustomerID" OtherKey="CustomerID" Type="Customer" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Customer" Member="Customers">
+    <Type Name="Customer">
+      <Column Name="CustomerID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="CustomerName" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="Email" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="PhoneNumber" Type="System.String" DbType="NVarChar(15) NOT NULL" CanBeNull="false" />
+      <Column Name="Username" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="PasswordHash" Type="System.String" DbType="NVarChar(255) NOT NULL" CanBeNull="false" />
+      <Column Name="Points" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="DoB" Type="System.DateTime" DbType="Date" CanBeNull="true" />
+      <Column Name="Avatar" Type="System.String" DbType="NVarChar(255) NOT NULL" CanBeNull="false" />
+      <Column Name="Address" Type="System.String" DbType="NVarChar(255)" CanBeNull="true" />
+      <Column Name="role" Type="System.String" DbType="VarChar(20)" CanBeNull="true" />
+      <Association Name="Customer_Review" Member="Reviews" ThisKey="CustomerID" OtherKey="CustomerID" Type="Review" />
+      <Association Name="Customer_Review1" Member="Reviews1" ThisKey="CustomerID" OtherKey="CustomerID" Type="Review" />
+      <Association Name="Customer_Transaction" Member="Transactions" ThisKey="CustomerID" OtherKey="CustomerID" Type="Transaction" />
+      <Association Name="Customer_Transaction1" Member="Transactions1" ThisKey="CustomerID" OtherKey="CustomerID" Type="Transaction" />
+      <Association Name="Customer_CustomerCheckInHistory" Member="CustomerCheckInHistories" ThisKey="CustomerID" OtherKey="CustomerID" Type="CustomerCheckInHistory" />
+      <Association Name="Customer_CustomerMovieAction" Member="CustomerMovieActions" ThisKey="CustomerID" OtherKey="CustomerID" Type="CustomerMovieAction" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Cinema" Member="Cinemas">
+    <Type Name="Cinema">
+      <Column Name="CinemaID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="CinemaName" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="City" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="District" Type="System.String" DbType="NVarChar(100) NOT NULL" CanBeNull="false" />
+      <Column Name="AddressDetail" Type="System.String" DbType="NVarChar(200) NOT NULL" CanBeNull="false" />
+      <Column Name="CinemaLogo" Type="System.String" DbType="NVarChar(200) NOT NULL" CanBeNull="false" />
+      <Column Name="Latitude" Type="System.Double" DbType="Float" CanBeNull="true" />
+      <Column Name="Longitude" Type="System.Double" DbType="Float" CanBeNull="true" />
+      <Association Name="Cinema_Room" Member="Rooms" ThisKey="CinemaID" OtherKey="CinemaID" Type="Room" />
+      <Association Name="Cinema_Room1" Member="Rooms1" ThisKey="CinemaID" OtherKey="CinemaID" Type="Room" />
+    </Type>
+  </Table>
+  <Table Name="dbo.Room" Member="Rooms">
+    <Type Name="Room">
+      <Column Name="RoomID" Type="System.Int32" DbType="Int NOT NULL IDENTITY" IsPrimaryKey="true" IsDbGenerated="true" CanBeNull="false" />
+      <Column Name="CinemaID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="RoomName" Type="System.String" DbType="NVarChar(50) NOT NULL" CanBeNull="false" />
+      <Column Name="SeatCapacity" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="SeatLayout" Type="System.String" DbType="NVarChar(MAX)" CanBeNull="true" />
+      <Association Name="Room_Seat" Member="Seats" ThisKey="RoomID" OtherKey="RoomID" Type="Seat" />
+      <Association Name="Room_Seat1" Member="Seats1" ThisKey="RoomID" OtherKey="RoomID" Type="Seat" />
+      <Association Name="Room_Showtime" Member="Showtimes" ThisKey="RoomID" OtherKey="RoomID" Type="Showtime" />
+      <Association Name="Room_Showtime1" Member="Showtimes1" ThisKey="RoomID" OtherKey="RoomID" Type="Showtime" />
+      <Association Name="Cinema_Room" Member="Cinema" ThisKey="CinemaID" OtherKey="CinemaID" Type="Cinema" IsForeignKey="true" />
+      <Association Name="Cinema_Room1" Member="Cinema1" ThisKey="CinemaID" OtherKey="CinemaID" Type="Cinema" IsForeignKey="true" />
+    </Type>
+  </Table>
+  <Table Name="dbo.CustomerMovieAction" Member="CustomerMovieActions">
+    <Type Name="CustomerMovieAction">
+      <Column Name="CustomerID" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="MovieID" Type="System.Int32" DbType="Int NOT NULL" IsPrimaryKey="true" CanBeNull="false" />
+      <Column Name="IsLiked" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="IsSaved" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="ActionDate" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Association Name="Customer_CustomerMovieAction" Member="Customer" ThisKey="CustomerID" OtherKey="CustomerID" Type="Customer" IsForeignKey="true" DeleteRule="CASCADE" DeleteOnNull="true" />
+      <Association Name="Movie_CustomerMovieAction" Member="Movie" ThisKey="MovieID" OtherKey="MovieID" Type="Movie" IsForeignKey="true" DeleteRule="CASCADE" DeleteOnNull="true" />
+    </Type>
+  </Table>
+</Database>

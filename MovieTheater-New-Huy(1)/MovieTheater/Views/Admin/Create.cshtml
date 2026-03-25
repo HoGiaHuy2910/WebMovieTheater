@@ -1,0 +1,388 @@
+﻿@model MovieTheater.Models.Showtime
+
+@{
+    ViewBag.Title = "Create Showtime";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="bg-light p-4 rounded shadow-sm">
+        <h2 class="text-center fw-bold mb-4">🎨 Tạo Lịch Chiếu 🎨</h2>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+            <div class="row">
+                <!-- Nhóm chọn thương hiệu, rạp, phòng -->
+                <div class="col-md-4">
+                    <!-- Thương hiệu (chọn bằng ảnh) -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Thương Hiệu</label>
+                        <div id="brandSelector" class="d-flex gap-3 overflow-auto flex-nowrap p-2 border rounded" style="max-width: 100%; white-space: nowrap;">
+                            @foreach (var logo in ViewBag.Brands as List<string>)
+                            {
+                                <div class="brand-logo-card border p-2 rounded shadow-sm text-center"
+                                     data-logo="@logo"
+                                     onclick="selectBrand(this)"
+                                     style="min-width: 120px; max-width: 120px; cursor: pointer;">
+                                    <img src="@Url.Content(logo)"
+                                         alt="Logo"
+                                         style="width: 100%; height: 60px; object-fit: contain;" />
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+
+                    <!-- Dropdown rạp -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Rạp</label>
+                        <select id="cinemaDropdown" name="CinemaID" class="form-select">
+                            <option value="">-- Chọn rạp --</option>
+                            @foreach (var c in ViewBag.Cinemas as List<MovieTheater.Models.Cinema>)
+                            {
+                                <option value="@c.CinemaID" data-logo="@c.CinemaLogo">@c.CinemaName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Dropdown phòng -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Phòng Chiếu</label>
+                        @Html.DropDownListFor(model => model.RoomID, new SelectList(new List<SelectListItem>()), "-- Chọn phòng --", new { @class = "form-select", id = "roomDropdown" })
+                    </div>
+                </div>
+                <!-- Nhóm chọn phim và thời gian -->
+                <div class="col-md-3">
+                    <!-- Phim -->
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.MovieID, "Phim", htmlAttributes: new { @class = "form-label fw-bold" })
+                        <select id="movieSelect" name="MovieID" class="form-select">
+                            <option value="">-- Chọn phim --</option>
+                            @foreach (var movie in (IEnumerable<MovieTheater.Models.Movie>)ViewBag.MoviesWithDuration)
+                            {
+                                <option value="@movie.MovieID"
+                                        data-duration="@movie.Duration"
+                                        data-poster="@Url.Content(movie.PosterURL ?? "~/Content/images/default-movie.jpg")"
+                                        data-genre="@movie.Genre"
+                                        data-release="@string.Format("{0:yyyy-MM-dd}", movie.ReleaseDate)"
+                                        data-rating="@movie.Rating"
+                                        data-description="@movie.Description">
+                                    @movie.MovieName
+                                </option>
+                            }
+                        </select>
+                        @Html.ValidationMessageFor(model => model.MovieID, "", new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Thời gian -->
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.StartTime, "Thời Gian Bắt Đầu", htmlAttributes: new { @class = "form-label fw-bold" })
+                        @Html.EditorFor(model => model.StartTime, new { htmlAttributes = new { @class = "form-control", @type = "datetime-local", id = "startTimeInput" } })
+                        @Html.ValidationMessageFor(model => model.StartTime, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.EndTime, "Thời Gian Kết Thúc", htmlAttributes: new { @class = "form-label fw-bold" })
+                        @Html.EditorFor(model => model.EndTime, new { htmlAttributes = new { @class = "form-control", @type = "datetime-local", id = "endTimeInput" } })
+                        @Html.ValidationMessageFor(model => model.EndTime, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <!-- Thông tin phim -->
+                <div class="col-md-4 card shadow">
+                    <div class="mb-3 fw-bold fs-5" style="text-transform: none;">
+                        thông tin phim
+                    </div>
+                    <div id="movieInfo" class=" row align-items-start mt-3" style="display: none;">
+                        <div class="col-md-7 text-center">
+                            <img id="moviePoster"
+                                 src=""
+                                 alt="Poster"
+                                 class="img-fluid rounded shadow"
+                                 style="height: 300px; width: auto; object-fit: cover; border-radius: 12px;">
+                        </div>
+
+                        <div class="col-md-5">
+                            <p><strong>Thời lượng:</strong> <span id="movieDuration"></span> phút</p>
+                            <p><strong>Thể loại:</strong> <span id="movieGenre"></span></p>
+                            <p><strong>Ngày phát hành:</strong> <span id="movieRelease"></span></p>
+                            <p><strong>Đánh giá:</strong> <span id="movieRating"></span></p>
+                            <p><strong>Mô tả:</strong> <span id="movieDescription"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Thông báo -->
+            <div id="durationMismatchMessage" class="alert alert-warning mt-4" style="display: none;"></div>
+            <div id="timeConflictMessage" class="alert alert-warning" style="display: none;"></div>
+            <div id="pastTimeWarning" class="alert alert-danger" style="display: none;"></div>
+
+            if (ViewData["Error"] != null)
+            {
+                <div class="alert alert-danger">@ViewData["Error"]</div>
+            }
+
+            <!-- Nút -->
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" id="submitButton" class="btn btn-primary">
+                    📅 Lưu Lại
+                </button>
+                @Html.ActionLink("⬅️ Quay về danh sách", "HomeCarousel", null, new { @class = "btn btn-secondary" })
+            </div>
+        }
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+
+
+
+        document.getElementById('movieSelect').addEventListener('change', function () {
+            const selectedOption = this.options[this.selectedIndex];
+            const duration = selectedOption.getAttribute('data-duration');
+            const posterUrl = selectedOption.getAttribute('data-poster');
+            const genre = selectedOption.getAttribute('data-genre');
+            const release = selectedOption.getAttribute('data-release');
+            const rating = selectedOption.getAttribute('data-rating');
+            const description = selectedOption.getAttribute('data-description');
+
+            if (this.value) {
+                document.getElementById('moviePoster').src = posterUrl;
+                document.getElementById('movieDuration').textContent = duration;
+                document.getElementById('movieGenre').textContent = genre;
+                document.getElementById('movieRelease').textContent = release;
+                const ratingValue = parseFloat(rating); // Ví dụ: 8.0
+                const stars = Math.round(ratingValue / 2); // 8.0 → 4 sao
+
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHtml += i <= stars ? '★' : '☆'; // ★ = sao đầy, ☆ = sao rỗng
+                }
+
+                document.getElementById('movieRating').innerHTML = `${starsHtml} (${ratingValue}/10)`;
+                document.getElementById('movieDescription').textContent = description;
+                document.getElementById('movieInfo').style.display = 'flex';
+            } else {
+                document.getElementById('movieInfo').style.display = 'none';
+            }
+        });
+
+        let isPastTimeValid = true;
+        let isDurationValid = true;
+        let isConflictValid = true;
+
+        document.getElementById('startTimeInput').addEventListener('change', function () {
+            const startInput = this.value;
+
+            // ✅ Parse thủ công định dạng yyyy-MM-ddTHH:mm để giữ đúng giờ local
+            const [datePart, timePart] = startInput.split('T');
+            const [year, month, day] = datePart.split('-').map(Number);
+            const [hour, minute] = timePart.split(':').map(Number);
+            const startTime = new Date(year, month - 1, day, hour, minute); // Lưu ý month - 1
+
+            const duration = parseInt(document.querySelector('#movieSelect option:checked')?.getAttribute('data-duration') || 0);
+            const endTime = new Date(startTime.getTime() + duration * 60000);
+
+            // Cập nhật input EndTime
+            const isoString = endTime.toISOString().slice(0, 16);
+            const localOffsetMs = endTime.getTimezoneOffset() * 60000;
+            const localTime = new Date(endTime.getTime() - localOffsetMs).toISOString().slice(0, 16);
+            document.getElementById('endTimeInput').value = localTime;
+            // Gửi request kiểm tra trùng lịch
+            const roomId = document.getElementById('roomDropdown').value;
+            if (roomId && this.value) {
+                fetch(`/Admin/CheckTimeConflict?roomId=${roomId}&startTime=${this.value}`)
+                    .then(res => res.json())
+                    .then(conflict => {
+                        const conflictBox = document.getElementById('timeConflictMessage');
+                        if (conflict.hasConflict) {
+                            conflictBox.textContent = `⚠️ Trùng lịch với suất chiếu khác từ ${conflict.ExistStart} đến ${conflict.ExistEnd} vui lòng chọn phòng khác hoặc suất chiếu khác!!`;
+                            conflictBox.style.display = 'block';
+                            isConflictValid = false; // khi sai
+                        } else {
+                            conflictBox.style.display = 'none';
+                            isConflictValid = true; // khi hợp lệ
+                        }
+                    });
+            }
+            updateSubmitButtonState();
+            checkPastTime(); // ✅ gọi kiểm tra thời gian quá khứ
+        });
+
+        // GỌI checkDurationMatch KHI NGƯỜI DÙNG TỰ ĐIỀU CHỈNH THỜI GIAN KẾT THÚC
+        document.getElementById('endTimeInput').addEventListener('change', checkDurationMatch);
+        document.getElementById('startTimeInput').addEventListener('change', checkDurationMatch);
+
+
+        function checkDurationMatch() {
+            const movieSelect = document.getElementById('movieSelect');
+            const selectedOption = movieSelect.options[movieSelect.selectedIndex];
+            const duration = parseInt(selectedOption?.getAttribute('data-duration') || 0);
+
+            const startInput = document.getElementById('startTimeInput').value;
+            const endInput = document.getElementById('endTimeInput').value;
+            const msgBox = document.getElementById('durationMismatchMessage');
+
+            if (!startInput || !endInput || !duration) {
+                msgBox.style.display = 'none';
+                return;
+            }
+
+            const [startDate, startTime] = startInput.split('T');
+            const [sy, sm, sd] = startDate.split('-').map(Number);
+            const [sh, smin] = startTime.split(':').map(Number);
+            const start = new Date(sy, sm - 1, sd, sh, smin);
+
+            const [endDate, endTime] = endInput.split('T');
+            const [ey, em, ed] = endDate.split('-').map(Number);
+            const [eh, emin] = endTime.split(':').map(Number);
+            const end = new Date(ey, em - 1, ed, eh, emin);
+
+            const diffMinutes = Math.round((end - start) / 60000);
+
+            if (Math.abs(diffMinutes - duration) > 1) {
+                msgBox.textContent = `⚠️ Thời gian chiếu (${diffMinutes} phút) không khớp với thời lượng phim (${duration} phút)!`;
+                msgBox.style.display = 'block';
+                isDurationValid = false;
+            } else {
+                msgBox.textContent = ''; // ✅ Xóa nội dung cũ
+                msgBox.style.display = 'none'; // ✅ Ẩn thông báo
+                isDurationValid = true;
+            }
+            updateSubmitButtonState();
+        }
+
+        // ⚠️ Hàm kiểm tra nếu thời gian bắt đầu < hiện tại thì không cho submit
+        function checkPastTime() {
+            const startInput = document.getElementById('startTimeInput').value;
+            const now = new Date();
+            const warning = document.getElementById('pastTimeWarning');
+            const submitBtn = document.getElementById('submitButton');
+
+            if (!startInput) {
+                warning.style.display = 'none';
+                submitBtn.disabled = false;
+                return;
+            }
+
+            const [datePart, timePart] = startInput.split('T');
+            const [year, month, day] = datePart.split('-').map(Number);
+            const [hour, minute] = timePart.split(':').map(Number);
+            const selectedTime = new Date(year, month - 1, day, hour, minute);
+
+            if (selectedTime < now) {
+                warning.textContent = "⚠️ Không được tạo suất chiếu trong quá khứ!";
+                warning.style.display = 'block';
+                isPastTimeValid = false;
+            } else {
+                warning.style.display = 'none';
+                isPastTimeValid = true;
+            }
+            updateSubmitButtonState();
+        }
+
+        function updateSubmitButtonState() {
+            const submitBtn = document.getElementById('submitButton');
+            submitBtn.disabled = !(isPastTimeValid && isDurationValid && isConflictValid);
+        }
+
+
+        // Gọi thêm trong onchange StartTime
+        document.getElementById('startTimeInput').addEventListener('change', function () {
+            // ... đã có logic duration + trùng lịch
+            checkPastTime(); // ✅ gọi kiểm tra thời gian quá khứ
+        });
+
+        // Nếu user chỉnh lại EndTime thì cũng kiểm tra lại
+        document.getElementById('endTimeInput').addEventListener('change', function () {
+            checkPastTime();
+        });
+
+        function selectBrand(logoDiv) {
+            const selectedLogo = logoDiv.getAttribute('data-logo');
+
+            document.querySelectorAll('.brand-logo-card').forEach(el => el.classList.remove('border-primary'));
+            logoDiv.classList.add('border-primary');
+
+            const cinemaDropdown = document.getElementById('cinemaDropdown');
+            const options = cinemaDropdown.querySelectorAll('option');
+
+            let hasMatch = false;
+            options.forEach(opt => {
+                if (opt.value === "") return;
+                const logo = opt.getAttribute('data-logo');
+                if (logo === selectedLogo) {
+                    opt.style.display = 'block';
+                    hasMatch = true;
+                } else {
+                    opt.style.display = 'none';
+                }
+            });
+
+            cinemaDropdown.value = "";
+            document.getElementById('roomDropdown').innerHTML = "<option>-- Chọn phòng --</option>";
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById('cinemaDropdown').addEventListener('change', function () {
+                const cinemaId = this.value;
+                if (!cinemaId) return;
+
+                fetch(`/Admin/GetRoomsByCinema?cinemaId=${cinemaId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const roomDropdown = document.getElementById('roomDropdown');
+                        roomDropdown.innerHTML = '<option>-- Chọn phòng --</option>';
+                        data.forEach(r => {
+                            const opt = document.createElement('option');
+                            opt.value = r.RoomID;
+                            opt.textContent = r.RoomName;
+                            roomDropdown.appendChild(opt);
+                        });
+                    });
+            });
+        });
+
+
+
+    </script>
+}
+
+<style>
+    /* Chiều cao tương đương form-control Bootstrap */
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+        padding: 6px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    /* Giữa text với icon ▼ */
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 24px;
+        padding-left: 0;
+    }
+
+    /* Căn chỉnh icon ▼ */
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px;
+        right: 10px;
+        top: 1px;
+    }
+
+    /* Khi focus: outline giống form-control */
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>

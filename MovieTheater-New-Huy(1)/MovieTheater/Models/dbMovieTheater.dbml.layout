@@ -1,0 +1,274 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ordesignerObjectsDiagram dslVersion="1.0.0.0" absoluteBounds="0, 0, 20.375, 22.5" name="dbMovieTheater">
+  <DataContextMoniker Name="/dbMovieTheaterDataContext" />
+  <nestedChildShapes>
+    <classShape Id="9a1b0c57-aa2e-45b6-a460-547b80dc45a1" absoluteBounds="15.625, 16.75, 2, 2.5401025390625">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Movie" />
+      <nestedChildShapes>
+        <elementListCompartment Id="775b32d3-cdf9-48a6-bb09-9a33e0f0632d" absoluteBounds="15.64, 17.21, 1.9700000000000002, 1.9801025390625" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="21fec085-c886-47e4-bd23-c94002ff07ee" absoluteBounds="6.75, 14.875, 2, 2.5401025390625">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Review" />
+      <nestedChildShapes>
+        <elementListCompartment Id="db844301-9c1b-4157-a185-04cccaafb951" absoluteBounds="6.765, 15.335, 1.9700000000000002, 1.9801025390625" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(15.625 : 17.0825512695313); (13.3333333333333 : 17.0825512695313 : JumpStart); (13.1666666666667 : 17.0825512695313 : JumpEnd); (8.75 : 17.0825512695313)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Movie/Movie_Review" />
+      <nodes>
+        <classShapeMoniker Id="9a1b0c57-aa2e-45b6-a460-547b80dc45a1" />
+        <classShapeMoniker Id="21fec085-c886-47e4-bd23-c94002ff07ee" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(15.625 : 16.8537756347656); (13.8645858333333 : 16.8537756347656 : JumpStart); (13.6979191666667 : 16.8537756347656 : JumpEnd); (13.3333333333333 : 16.8537756347656 : JumpStart); (13.1666666666667 : 16.8537756347656 : JumpEnd); (8.75 : 16.8537756347656)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Movie/Movie_Review1" />
+      <nodes>
+        <classShapeMoniker Id="9a1b0c57-aa2e-45b6-a460-547b80dc45a1" />
+        <classShapeMoniker Id="21fec085-c886-47e4-bd23-c94002ff07ee" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(7.45923076923077 : 17.4151025390625); (7.45923076923077 : 17.6651025390625); (8.05461538461538 : 17.6651025390625); (8.05461538461538 : 17.4151025390625)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Review/Review_Review" />
+      <nodes>
+        <classShapeMoniker Id="21fec085-c886-47e4-bd23-c94002ff07ee" />
+        <classShapeMoniker Id="21fec085-c886-47e4-bd23-c94002ff07ee" />
+      </nodes>
+    </associationConnector>
+    <classShape Id="dbf6c92c-200f-4494-9d06-72f060f41978" absoluteBounds="3.75, 12.375, 2, 1.9631982421875">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Seat" />
+      <nestedChildShapes>
+        <elementListCompartment Id="9e31ad3f-416f-478c-ac88-533ed83fb6ba" absoluteBounds="3.765, 12.835, 1.9700000000000002, 1.4031982421875" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="ec06786d-65cb-4021-beb3-2fb4944ac9fc" absoluteBounds="5, 19.875, 2, 1.5785953776041666">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/SeatBooking" />
+      <nestedChildShapes>
+        <elementListCompartment Id="0b22baad-fb26-42ff-af91-33e9e09f18fe" absoluteBounds="5.015, 20.335, 1.9700000000000002, 1.0185953776041665" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(5.375 : 14.3381982421875); (5.375 : 19.875)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Seat/Seat_SeatBooking" />
+      <nodes>
+        <classShapeMoniker Id="dbf6c92c-200f-4494-9d06-72f060f41978" />
+        <classShapeMoniker Id="ec06786d-65cb-4021-beb3-2fb4944ac9fc" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(5.625 : 14.3381982421875); (5.625 : 19.875)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Seat/Seat_SeatBooking1" />
+      <nodes>
+        <classShapeMoniker Id="dbf6c92c-200f-4494-9d06-72f060f41978" />
+        <classShapeMoniker Id="ec06786d-65cb-4021-beb3-2fb4944ac9fc" />
+      </nodes>
+    </associationConnector>
+    <classShape Id="3751339f-12df-4161-a44c-ca2128dd493e" absoluteBounds="12.25, 20.5, 2, 1.7708968098958331">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Showtime" />
+      <nestedChildShapes>
+        <elementListCompartment Id="ced4de6b-e676-4144-934d-52d6c222e6ab" absoluteBounds="12.265, 20.96, 1.9700000000000002, 1.2108968098958333" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(12.25 : 20.9767976888021); (7 : 20.9767976888021)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Showtime/Showtime_SeatBooking" />
+      <nodes>
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+        <classShapeMoniker Id="ec06786d-65cb-4021-beb3-2fb4944ac9fc" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(12.25 : 20.675898844401); (7 : 20.675898844401)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Showtime/Showtime_SeatBooking1" />
+      <nodes>
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+        <classShapeMoniker Id="ec06786d-65cb-4021-beb3-2fb4944ac9fc" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(16.625 : 19.2901025390625); (16.625 : 21.3854484049479); (14.25 : 21.3854484049479)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Movie/Movie_Showtime" />
+      <nodes>
+        <classShapeMoniker Id="9a1b0c57-aa2e-45b6-a460-547b80dc45a1" />
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(16.0937475 : 19.2901025390625); (16.0937475 : 20.911471702474); (14.25 : 20.911471702474)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Movie/Movie_Showtime1" />
+      <nodes>
+        <classShapeMoniker Id="9a1b0c57-aa2e-45b6-a460-547b80dc45a1" />
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+      </nodes>
+    </associationConnector>
+    <classShape Id="9653c698-e30a-4245-bb81-bc21f27f409f" absoluteBounds="18.125, 11, 2, 1.9631982421875">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Ticket" />
+      <nestedChildShapes>
+        <elementListCompartment Id="a3b187ee-ebe1-4b89-969d-68fc4dbf11aa" absoluteBounds="18.14, 11.46, 1.9700000000000002, 1.4031982421875" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(4.75 : 12.375); (4.75 : 11.3290340454102); (5.19791916666667 : 11.3290340454102 : JumpStart); (5.36458583333333 : 11.3290340454102 : JumpEnd); (6.57291666666667 : 11.3290340454102 : JumpStart); (6.73958333333333 : 11.3290340454102 : JumpEnd); (15.5729166666667 : 11.3290340454102 : JumpStart); (15.7395833333333 : 11.3290340454102 : JumpEnd); (15.7447891666667 : 11.3290340454102 : JumpStart); (16.0520833333333 : 11.3290340454102 : JumpEnd); (16.6666666666667 : 11.3290340454102 : JumpStart); (16.8333333333333 : 11.3290340454102 : JumpEnd); (17.7447916666667 : 11.3290340454102 : JumpStart); (17.9270833333333 : 11.3290340454102 : JumpEnd); (18.125 : 11.3290340454102)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Seat/Seat_Ticket" />
+      <nodes>
+        <classShapeMoniker Id="dbf6c92c-200f-4494-9d06-72f060f41978" />
+        <classShapeMoniker Id="9653c698-e30a-4245-bb81-bc21f27f409f" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(5.2812525 : 12.375); (5.2812525 : 11.0680080151367); (6.57291666666667 : 11.0680080151367 : JumpStart); (6.73958333333333 : 11.0680080151367 : JumpEnd); (15.5729166666667 : 11.0680080151367 : JumpStart); (15.7395833333333 : 11.0680080151367 : JumpEnd); (15.7447891666667 : 11.0680080151367 : JumpStart); (16.0520833333333 : 11.0680080151367 : JumpEnd); (16.6666666666667 : 11.0680080151367 : JumpStart); (16.8333333333333 : 11.0680080151367 : JumpEnd); (17.1979191666667 : 11.0680080151367 : JumpStart); (17.3645858333333 : 11.0680080151367 : JumpEnd); (17.7447916666667 : 11.0680080151367 : JumpStart); (17.9270833333333 : 11.0680080151367 : JumpEnd); (18.125 : 11.0680080151367)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Seat/Seat_Ticket1" />
+      <nodes>
+        <classShapeMoniker Id="dbf6c92c-200f-4494-9d06-72f060f41978" />
+        <classShapeMoniker Id="9653c698-e30a-4245-bb81-bc21f27f409f" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(13.25 : 20.5); (13.25 : 11.9815991210937); (15.5729166666667 : 11.9815991210937 : JumpStart); (15.7395833333333 : 11.9815991210937 : JumpEnd); (15.7447891666667 : 11.9815991210937 : JumpStart); (16.0520833333333 : 11.9815991210937 : JumpEnd); (17.7447916666667 : 11.9815991210937 : JumpStart); (17.9270833333333 : 11.9815991210937 : JumpEnd); (18.125 : 11.9815991210937)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Showtime/Showtime_Ticket" />
+      <nodes>
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+        <classShapeMoniker Id="9653c698-e30a-4245-bb81-bc21f27f409f" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(13.7812525 : 20.5); (13.7812525 : 12.5036511816406); (15.5729166666667 : 12.5036511816406 : JumpStart); (15.7395833333333 : 12.5036511816406 : JumpEnd); (15.7447891666667 : 12.5036511816406 : JumpStart); (16.0520833333333 : 12.5036511816406 : JumpEnd); (17.7447916666667 : 12.5036511816406 : JumpStart); (17.9270833333333 : 12.5036511816406 : JumpEnd); (18.125 : 12.5036511816406)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Showtime/Showtime_Ticket1" />
+      <nodes>
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+        <classShapeMoniker Id="9653c698-e30a-4245-bb81-bc21f27f409f" />
+      </nodes>
+    </associationConnector>
+    <classShape Id="fa77329e-4135-4367-8f0a-017abd610807" absoluteBounds="15.75, 8, 2, 2.1554996744791666">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Transaction" />
+      <nestedChildShapes>
+        <elementListCompartment Id="9ad10cde-25db-4bcb-b397-460ecbcedd2c" absoluteBounds="15.765, 8.46, 1.9700000000000002, 1.5954996744791665" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(16.75 : 10.1554996744792); (16.75 : 11.4595470605469); (18.125 : 11.4595470605469)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Transaction/Transaction_Ticket" />
+      <nodes>
+        <classShapeMoniker Id="fa77329e-4135-4367-8f0a-017abd610807" />
+        <classShapeMoniker Id="9653c698-e30a-4245-bb81-bc21f27f409f" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(17.2812525 : 10.1554996744792); (17.2812525 : 11.1985210302734); (18.125 : 11.1985210302734)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Transaction/Transaction_Ticket1" />
+      <nodes>
+        <classShapeMoniker Id="fa77329e-4135-4367-8f0a-017abd610807" />
+        <classShapeMoniker Id="9653c698-e30a-4245-bb81-bc21f27f409f" />
+      </nodes>
+    </associationConnector>
+    <classShape Id="876afc06-ad74-47d3-9fab-d7e88241e293" absoluteBounds="1.125, 1.5, 2, 1.3862939453125">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/CustomerCheckInHistory" />
+      <nestedChildShapes>
+        <elementListCompartment Id="b80a2734-3615-4103-b877-7eb2e7a1d40f" absoluteBounds="1.1400000000000001, 1.96, 1.9700000000000002, 0.8262939453125" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="b41c381e-4de0-4940-8f44-90755e11cdac" absoluteBounds="8.875, 11.625, 2, 2.9247054036458331">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Customer" />
+      <nestedChildShapes>
+        <elementListCompartment Id="b2d471a3-a309-4e59-a073-12e6531dcc75" absoluteBounds="8.89, 12.085, 1.9700000000000002, 2.364705403645833" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(8.875 : 14.5497054036458); (8.75 : 14.875)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Customer/Customer_Review" />
+      <nodes>
+        <classShapeMoniker Id="b41c381e-4de0-4940-8f44-90755e11cdac" />
+        <classShapeMoniker Id="21fec085-c886-47e4-bd23-c94002ff07ee" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(8.875 : 14.5497054036458); (8.75 : 14.875)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Customer/Customer_Review1" />
+      <nodes>
+        <classShapeMoniker Id="b41c381e-4de0-4940-8f44-90755e11cdac" />
+        <classShapeMoniker Id="21fec085-c886-47e4-bd23-c94002ff07ee" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(10.875 : 13.0955755908203); (13.1666666666667 : 13.0955755908203 : JumpStart); (13.3333333333333 : 13.0955755908203 : JumpEnd); (13.6979191666667 : 13.0955755908203 : JumpStart); (13.8645858333333 : 13.0955755908203 : JumpEnd); (15.5729166666667 : 13.0955755908203 : JumpStart); (15.7395833333333 : 13.0955755908203 : JumpEnd); (15.96875 : 13.0955755908203); (15.96875 : 10.1554996744792)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Customer/Customer_Transaction" />
+      <nodes>
+        <classShapeMoniker Id="b41c381e-4de0-4940-8f44-90755e11cdac" />
+        <classShapeMoniker Id="fa77329e-4135-4367-8f0a-017abd610807" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(10.875 : 12.7683608862305); (13.1666666666667 : 12.7683608862305 : JumpStart); (13.3333333333333 : 12.7683608862305 : JumpEnd); (13.6979191666667 : 12.7683608862305 : JumpStart); (13.8645858333333 : 12.7683608862305 : JumpEnd); (15.5729166666667 : 12.7683608862305 : JumpStart); (15.7395833333333 : 12.7683608862305 : JumpEnd); (15.8281225 : 12.7683608862305); (15.8281225 : 10.1554996744792)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Customer/Customer_Transaction1" />
+      <nodes>
+        <classShapeMoniker Id="b41c381e-4de0-4940-8f44-90755e11cdac" />
+        <classShapeMoniker Id="fa77329e-4135-4367-8f0a-017abd610807" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(8.875 : 11.96875); (5.36458583333333 : 11.96875 : JumpStart); (5.19791916666667 : 11.96875 : JumpEnd); (4.83333333333333 : 11.96875 : JumpStart); (4.66666666666667 : 11.96875 : JumpEnd); (2.125 : 11.96875); (2.125 : 2.8862939453125)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Customer/Customer_CustomerCheckInHistory" />
+      <nodes>
+        <classShapeMoniker Id="b41c381e-4de0-4940-8f44-90755e11cdac" />
+        <classShapeMoniker Id="876afc06-ad74-47d3-9fab-d7e88241e293" />
+      </nodes>
+    </associationConnector>
+    <classShape Id="2fe41ab6-c58f-4f17-84b8-d8b65859e85a" absoluteBounds="8.875, 7, 2, 2.3478011067708335">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Cinema" />
+      <nestedChildShapes>
+        <elementListCompartment Id="6312bdf7-b66c-47a8-ab9f-49382c4327a7" absoluteBounds="8.89, 7.46, 1.9700000000000002, 1.7878011067708335" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="2ec0e6c2-927e-4ada-9b5e-41b0367a750c" absoluteBounds="15.875, 14, 2, 1.7708968098958331">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/Room" />
+      <nestedChildShapes>
+        <elementListCompartment Id="45d78a1c-bb25-46ab-8c28-f9bb0da2ce9a" absoluteBounds="15.89, 14.46, 1.9700000000000002, 1.2108968098958333" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(15.875 : 14.7123527018229); (15.7395833333333 : 14.7123527018229 : JumpStart); (15.5729166666667 : 14.7123527018229 : JumpEnd); (13.8645858333333 : 14.7123527018229 : JumpStart); (13.6979191666667 : 14.7123527018229 : JumpEnd); (13.3333333333333 : 14.7123527018229 : JumpStart); (13.1666666666667 : 14.7123527018229 : JumpEnd); (8.89583333333334 : 14.7123527018229 : JumpStart); (8.72916666666667 : 14.7123527018229 : JumpEnd); (5.70833333333333 : 14.7123527018229 : JumpStart); (5.54166666666667 : 14.7123527018229 : JumpEnd); (5.45833333333333 : 14.7123527018229 : JumpStart); (5.29166666666667 : 14.7123527018229 : JumpEnd); (4.5312475 : 14.7123527018229); (4.5312475 : 14.3381982421875)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Room/Room_Seat" />
+      <nodes>
+        <classShapeMoniker Id="2ec0e6c2-927e-4ada-9b5e-41b0367a750c" />
+        <classShapeMoniker Id="dbf6c92c-200f-4494-9d06-72f060f41978" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(15.875 : 14.6811002018229); (15.7395833333333 : 14.6811002018229 : JumpStart); (15.5729166666667 : 14.6811002018229 : JumpEnd); (13.8645858333333 : 14.6811002018229 : JumpStart); (13.6979191666667 : 14.6811002018229 : JumpEnd); (13.3333333333333 : 14.6811002018229 : JumpStart); (13.1666666666667 : 14.6811002018229 : JumpEnd); (8.90784263980133 : 14.6811002018229 : JumpStart); (8.74117597313466 : 14.6811002018229 : JumpEnd); (5.70833333333333 : 14.6811002018229 : JumpStart); (5.54166666666667 : 14.6811002018229 : JumpEnd); (5.45833333333333 : 14.6811002018229 : JumpStart); (5.29166666666667 : 14.6811002018229 : JumpEnd); (4.95312375 : 14.6811002018229); (4.95312375 : 14.3381982421875)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Room/Room_Seat1" />
+      <nodes>
+        <classShapeMoniker Id="2ec0e6c2-927e-4ada-9b5e-41b0367a750c" />
+        <classShapeMoniker Id="dbf6c92c-200f-4494-9d06-72f060f41978" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(17.78125 : 15.7708968098958); (17.78125 : 21.8594251074219); (14.25 : 21.8594251074219)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Room/Room_Showtime" />
+      <nodes>
+        <classShapeMoniker Id="2ec0e6c2-927e-4ada-9b5e-41b0367a750c" />
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(17.7499975 : 15.7708968098958); (17.7499975 : 20.674483351237); (16.7083333333333 : 20.674483351237 : JumpStart); (16.5416666666667 : 20.674483351237 : JumpEnd); (14.25 : 20.674483351237)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Room/Room_Showtime1" />
+      <nodes>
+        <classShapeMoniker Id="2ec0e6c2-927e-4ada-9b5e-41b0367a750c" />
+        <classShapeMoniker Id="3751339f-12df-4161-a44c-ca2128dd493e" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(10.875 : 7.46875); (15.5729166666667 : 7.46875 : JumpStart); (15.7395833333333 : 7.46875 : JumpEnd); (17.84375 : 7.46875); (17.84375 : 14)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Cinema/Cinema_Room" />
+      <nodes>
+        <classShapeMoniker Id="2fe41ab6-c58f-4f17-84b8-d8b65859e85a" />
+        <classShapeMoniker Id="2ec0e6c2-927e-4ada-9b5e-41b0367a750c" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(10.875 : 7.7343775); (15.5729166666667 : 7.7343775 : JumpStart); (15.7395833333333 : 7.7343775 : JumpEnd); (17.828125 : 7.7343775); (17.828125 : 14)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Cinema/Cinema_Room1" />
+      <nodes>
+        <classShapeMoniker Id="2fe41ab6-c58f-4f17-84b8-d8b65859e85a" />
+        <classShapeMoniker Id="2ec0e6c2-927e-4ada-9b5e-41b0367a750c" />
+      </nodes>
+    </associationConnector>
+    <classShape Id="1ae23f9b-8c4b-459b-ba2d-5a56c31f2a53" absoluteBounds="5.5, 2.5, 2, 1.7708968098958331">
+      <DataClassMoniker Name="/dbMovieTheaterDataContext/CustomerMovieAction" />
+      <nestedChildShapes>
+        <elementListCompartment Id="54d2023a-d667-4813-84b4-e7a90b4dd459" absoluteBounds="5.515, 2.96, 1.9700000000000002, 1.2108968098958333" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(8.875 : 11.7656225); (6.65625 : 11.7656225); (6.65625 : 4.27089680989583)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Customer/Customer_CustomerMovieAction" />
+      <nodes>
+        <classShapeMoniker Id="b41c381e-4de0-4940-8f44-90755e11cdac" />
+        <classShapeMoniker Id="1ae23f9b-8c4b-459b-ba2d-5a56c31f2a53" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(15.65625 : 16.75); (15.65625 : 3.38544840494792); (7.5 : 3.38544840494792)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/dbMovieTheaterDataContext/Movie/Movie_CustomerMovieAction" />
+      <nodes>
+        <classShapeMoniker Id="9a1b0c57-aa2e-45b6-a460-547b80dc45a1" />
+        <classShapeMoniker Id="1ae23f9b-8c4b-459b-ba2d-5a56c31f2a53" />
+      </nodes>
+    </associationConnector>
+  </nestedChildShapes>
+</ordesignerObjectsDiagram>

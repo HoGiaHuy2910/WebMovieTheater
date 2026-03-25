@@ -1,0 +1,104 @@
+﻿@{
+    ViewBag.Title = "Manage Tickets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model IEnumerable<MovieTheater.Models.TicketHistoryViewModel>
+
+<div class="container mt-4">
+    <div class="card shadow-lg rounded p-4">
+        <h2 class="text-center text-primary mb-4">
+            Ticket Management for Showtime #@ViewBag.ShowtimeID
+        </h2>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover text-center">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Movie</th>
+                        <th>Start Time</th>
+                        <th>Seat</th>
+                        <th>Price</th>
+                        <th>Booking Time</th>
+                        <th>Room</th>
+                        <th>Location</th>
+                        <th>PaymentMethod</th>
+                        <th>isPayment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model)
+                    {
+                        <tr>
+                            <td>@ticket.TicketID</td>
+                            <td>@ticket.MovieName</td>
+                            <td>@ticket.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td><strong>@ticket.Seat</strong></td>
+                            <td>@ticket.Price.ToString("C")</td>
+                            <td>@ticket.BookingTime.Value.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@ticket.RoomName</td>
+                            <td>
+                                @ticket.City, @ticket.District<br />
+                                <small>@ticket.AddressDetail</small>
+                            </td>
+                            <td>@ticket.PaymentMethod</td>
+                            <td>
+                                <span class=" @(ticket.Ispayment == true ? "badge-success" : "badge-danger")">
+                                    @(ticket.Ispayment == true ? "Paid" : "Unpaid")
+                                </span>
+                            </td>
+                            <td>
+                                <span class=" @(ticket.Status == "OnUse" ? "badge-success" : "badge-secondary")">
+                                    @ticket.Status
+                                </span>
+                            </td>
+                            <td>
+                                <form method="post" action="@Url.Action("TogglePaymentStatus", "Admin")">
+                                    <input type="hidden" name="ticketId" value="@ticket.TicketID" />
+                                    <button type="submit" class="btn @(ticket.Ispayment ?? false ? "btn-warning" : "btn-success") btn-sm">
+                                        @(ticket.Ispayment ?? false ? "Mark Unpaid" : "Mark Paid")
+                                    </button>
+                                </form>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="@Url.Action("Statistics", "Admin")" class="btn btn-outline-primary">Back to Showtime List</a>
+        </div>
+    </div>
+</div>
+
+<style>
+
+    /* Seat Map Styling */
+    .seat-map {
+        display: grid;
+        grid-template-columns: repeat(10, 60px);
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .couple-seat-map {
+        display: grid;
+        grid-template-columns: repeat(5, 120px);
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .seat-button {
+        width: 60px;
+        height: 50px;
+        margin: 4px;
+        border-radius: 8px;
+        transition: 0.3s;
+        font-weight: 600;
+    }
+</style>

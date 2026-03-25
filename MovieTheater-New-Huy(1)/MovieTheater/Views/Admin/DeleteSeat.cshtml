@@ -1,0 +1,16 @@
+﻿@model MovieTheater.Models.Seat
+@{
+    ViewBag.Title = "Xóa Ghế";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="edit-seat-wrapper">
+    <h2>🗑️ Xác nhận xóa ghế</h2>
+    <p>Bạn có chắc chắn muốn xóa ghế <strong>@Model.SeatRow @Model.SeatNumber</strong> trong phòng <strong>@Model.RoomID</strong>?</p>
+    @using (Html.BeginForm("DeleteSeat", "Admin", FormMethod.Post))
+    {
+        @Html.HiddenFor(m => m.SeatID)
+        <button type="submit" class="btn btn-danger">Xóa</button>
+        <a href="@Url.Action("Statistics", "Admin", new { statType = "seat" })" class="btn btn-secondary">Hủy</a>
+    }
+</div>

@@ -1,0 +1,51 @@
+﻿@{
+    ViewBag.Title = "TermsAndConditions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Terms and Conditions Section -->
+<section>
+    <div class="container">
+        <!-- Card Content -->
+        <div class="p-5 bg-white rounded-5 shadow-lg border" style="max-width: 950px; margin: 0 auto;">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold text-dark">📜 Điều Khoản & Điều Kiện</h2>
+                <p class="text-muted">Hãy dành chút thời gian đọc kỹ trước khi sử dụng dịch vụ của chúng tôi</p>
+            </div>
+
+
+            <h4 class="fw-semibold mb-4 text-primary">Chào mừng bạn đến với dịch vụ của chúng tôi!</h4>
+            <p class="mb-4">Trước khi sử dụng dịch vụ, vui lòng đọc kỹ các điều khoản dưới đây để hiểu rõ quyền và nghĩa vụ của bạn.</p>
+
+            <div class="term-item mb-4">
+                <h5 class="fw-bold text-secondary">1. Quyền sử dụng dịch vụ</h5>
+                <p>Bạn được phép sử dụng dịch vụ của chúng tôi đúng với các quy định đã đề ra. Việc tuân thủ bảo mật và quyền riêng tư là bắt buộc.</p>
+            </div>
+
+            <div class="term-item mb-4">
+                <h5 class="fw-bold text-secondary">2. Bảo mật thông tin</h5>
+                <p>Chúng tôi cam kết bảo mật tuyệt đối các thông tin cá nhân của bạn. Mọi dữ liệu chỉ phục vụ mục đích cung cấp dịch vụ.</p>
+            </div>
+
+            <div class="term-item mb-4">
+                <h5 class="fw-bold text-secondary">3. Sử dụng tài khoản</h5>
+                <p>Bạn chịu trách nhiệm bảo mật tài khoản và mật khẩu. Mọi hành động phát sinh từ tài khoản của bạn đều do bạn chịu trách nhiệm.</p>
+            </div>
+
+            <div class="term-item mb-4">
+                <h5 class="fw-bold text-secondary">4. Chấm dứt dịch vụ</h5>
+                <p>Chúng tôi có quyền chấm dứt hoặc đình chỉ dịch vụ nếu bạn vi phạm điều khoản sử dụng.</p>
+            </div>
+
+            <div class="term-item">
+                <h5 class="fw-bold text-secondary">5. Liên hệ với chúng tôi</h5>
+                <p>Để được hỗ trợ hoặc giải đáp thắc mắc, vui lòng liên hệ qua các kênh hỗ trợ khách hàng của chúng tôi.</p>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="text-center mt-5">
+            <a href="@Url.Action("Account", "User")" class="btn btn-primary px-5 py-2 rounded-pill shadow">Quay lại</a>
+        </div>
+    </div>
+</section>

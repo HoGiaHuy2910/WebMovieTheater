@@ -1,0 +1,148 @@
+﻿@{
+    ViewBag.Title = "Edit Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model MovieTheater.Models.Customer
+
+<!-- Main container -->
+<div class="container mt-4">
+    @*<h2 class="text-center mb-4">Edit Profile</h2>*@
+
+    @using (Html.BeginForm("EditProfile", "User", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        <div class="row">
+            <!-- Avatar Section -->
+            <div class="col-md-4 text-center">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5>Avatar</h5>
+                    </div>
+                    <div class="card-body">
+                        <img src="@Url.Content(Model.Avatar ?? "~/Content/images/default-avatar.jpg")" id="pictureUpload" alt="Avatar" class="rounded-circle mb-3" width="150" height="150" style="object-fit: cover;">
+                        <div class="col-md-6">
+                            <input type="file" name="AvatarFile" id="fileUpload" style="display:none;" />
+                            <button type="button" class="btn btn-primary mt-2" id="btnUpload">Upload Avatar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Profile Form Section -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5>Edit Your Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+
+                        <label class="form-label fw-bold fs-5 text-primary border-bottom pb-2 d-block">
+                            Personal Information
+                        </label>
+
+                        <!-- Full Name -->
+                        <div class="mb-3">
+                            <label class="form-label">Full Name:</label>
+                            @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control", placeholder = "Enter your full name" })
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label class="form-label">Email:</label>
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Enter your email" })
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number:</label>
+                            @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", placeholder = "Enter your phone number" })
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div class="mb-3">
+                            <label class="form-label">Date of Birth:</label>
+                            @Html.TextBoxFor(m => m.DoB, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label class="form-label">Address:</label>
+                            @Html.TextBoxFor(m => m.Address, new { @class = "form-control", placeholder = "Enter your address" })
+                        </div>
+
+                        <!-- Change Password -->
+                        <label class="form-label fw-bold fs-5 text-primary border-bottom pb-2 d-block mt-4">
+                            Change Password
+                        </label>
+
+                        <div class="mb-3">
+                            <label class="form-label">Current Password:</label>
+                            <input type="password" name="CurrentPassword" class="form-control" placeholder="Enter current password" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">New Password:</label>
+                            <input type="password" name="NewPassword" class="form-control" placeholder="Enter new password" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm New Password:</label>
+                            <input type="password" name="ConfirmPassword" class="form-control" placeholder="Confirm new password" />
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-dark">Save Changes</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Display success message if exists -->
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-success mt-3">
+            @ViewBag.Message
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <a href="@Url.Action("Account", "User")" class="btn btn-secondary">Back to Account</a>
+    </div>
+</div>
+
+@section upload
+{
+    <script>
+        $(function () {
+            $('#btnUpload').click(function () {
+                $('#fileUpload').trigger('click');
+            });
+        });
+
+        $('#fileUpload').change(function () {
+            if (window.FormData !== undefined) {
+                var fileUpload = $('#fileUpload').get(0);
+                var files = fileUpload.files;
+                var formData = new FormData();
+                formData.append('file', files[0]);
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/User/ProcessUpload',  // Make sure this URL matches the correct controller and action
+                    contentType: false,
+                    processData: false,
+                    data: formData,
+                    success: function (urlImage) {
+                        $('#pictureUpload').attr('src', urlImage);  // Update the image preview
+                    },
+                    error: function (err) {
+                        alert('Error: ' + err.statusText);
+                    }
+                });
+            }
+        });
+    </script>
+}

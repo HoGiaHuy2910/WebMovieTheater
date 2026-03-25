@@ -1,0 +1,189 @@
+﻿@model MovieTheater.Models.Movie
+
+@{
+    ViewBag.Title = "Tạo Phim Mới";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="bg-white p-4 rounded shadow-lg">
+        <h2 class="text-center fw-bold mb-4 text-primary">🎬 Tạo Phim Mới 🎬</h2>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+            <div class="row">
+                <!-- Thông tin phim -->
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.MovieName, "Tên Phim", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.MovieName, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.MovieName, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.Genre, "Thể Loại", new { @class = "form-label fw-bold" })
+
+                            <select id="genreSelect" class="form-control" name="Genre" style="width: 100%;">
+                                @foreach (var genre in ViewBag.Genres as List<string>)
+                                {
+                                    <option value="@genre">@genre</option>
+                                }
+                            </select>
+
+                            @Html.ValidationMessageFor(m => m.Genre, "", new { @class = "text-danger" })
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.Duration, "Thời Lượng (Phút)", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.Duration, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Duration, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.ReleaseDate, "Ngày Công Chiếu", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.ReleaseDate, new { @class = "form-control", @type = "date" })
+                            @Html.ValidationMessageFor(m => m.ReleaseDate, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            @Html.LabelFor(m => m.Description, "Mô Tả", new { @class = "form-label fw-bold" })
+                            @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 4 })
+                            @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.Rating, "Đánh Giá (1-10)", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.Rating, new { @class = "form-control", type = "number", min = "1", max = "10", step = "0.1" })
+                            @Html.ValidationMessageFor(m => m.Rating, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.Trailer, "Trailer URL", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.Trailer, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Trailer, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ảnh poster -->
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Poster Phim</label>
+                    <div class="text-center border rounded p-3 bg-light">
+                        <img id="pictureUpload" src="#" alt="Preview Image" class="img-fluid rounded mb-3" style="max-height: 250px; display:none;" />
+                        <input type="file" id="fileUpload" class="form-control mb-2" style="display: none;" />
+                        <button type="button" id="btnUpload" class="btn btn-outline-primary w-100">📁 Chọn Hình Ảnh</button>
+                        @Html.HiddenFor(model => model.PosterURL, new { id = "image" })
+                        <div class="text-danger mt-2 text-center" id="fileErrorMessage" style="display:none;">Vui lòng chọn một hình ảnh hợp lệ!</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-primary fw-bold px-4">💾 Lưu Phim</button>
+                @Html.ActionLink("⬅️ Quay về danh sách", "Index", null, new { @class = "btn btn-secondary fw-bold px-4" })
+            </div>
+        }
+    </div>
+</div>
+
+@section upload {
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#genreSelect').select2({
+                tags: true,
+                placeholder: 'Chọn hoặc nhập thể loại',
+                allowClear: true,
+                width: '100%' // ← ép width đúng
+            });
+
+            // Gán lại khi submit
+            $('form').on('submit', function () {
+                var genreVal = $('#genreSelect').val();
+                $('<input>').attr({
+                    type: 'hidden',
+                    name: 'Genre',
+                    value: genreVal
+                }).appendTo(this);
+            });
+        });
+    </script>
+
+
+    <script>
+        $(function () {
+            $('#btnUpload').click(function () {
+                $('#fileUpload').trigger('click');
+            });
+
+            $('#fileUpload').change(function () {
+                var fileUpload = $('#fileUpload').get(0);
+                var files = fileUpload.files;
+                if (files.length > 0) {
+                    var formData = new FormData();
+                    formData.append('file', files[0]);
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '/Admin/ProcessUpload',
+                        contentType: false,
+                        processData: false,
+                        data: formData,
+                        success: function (urlImage) {
+                            $('#pictureUpload').attr('src', urlImage).show();
+                            $('#image').val(urlImage);
+                            $('#fileErrorMessage').hide();
+                        },
+                        error: function (err) {
+                            alert('Lỗi: ' + err.statusText);
+                        }
+                    });
+                } else {
+                    $('#fileErrorMessage').show();
+                }
+            });
+        });
+    </script>
+}
+
+<style>
+    /* Chiều cao tương đương form-control Bootstrap */
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+        padding: 6px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    /* Giữa text với icon ▼ */
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 24px;
+        padding-left: 0;
+    }
+
+    /* Căn chỉnh icon ▼ */
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px;
+        right: 10px;
+        top: 1px;
+    }
+
+    /* Khi focus: outline giống form-control */
+    .select2-container--default .select2-selection--single:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>

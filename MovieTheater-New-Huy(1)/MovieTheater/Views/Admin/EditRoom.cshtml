@@ -1,0 +1,43 @@
+﻿@model MovieTheater.Models.Room
+
+@{
+    ViewBag.Title = "Edit Room";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-4 p-5">
+        <h2 class="mb-4 fw-bold text-primary">🏟️ Edit Room</h2>
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+            @Html.HiddenFor(model => model.RoomID)
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    @Html.LabelFor(model => model.CinemaID, new { @class = "form-label fw-semibold" })
+                    @Html.EditorFor(model => model.CinemaID, new { htmlAttributes = new { @class = "form-control form-control-lg rounded-3" } })
+                    @Html.ValidationMessageFor(model => model.CinemaID, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    @Html.LabelFor(model => model.RoomName, new { @class = "form-label fw-semibold" })
+                    @Html.EditorFor(model => model.RoomName, new { htmlAttributes = new { @class = "form-control form-control-lg rounded-3" } })
+                    @Html.ValidationMessageFor(model => model.RoomName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="col-md-6">
+                    @Html.LabelFor(model => model.SeatCapacity, new { @class = "form-label fw-semibold" })
+                    @Html.EditorFor(model => model.SeatCapacity, new { htmlAttributes = new { @class = "form-control form-control-lg rounded-3" } })
+                    @Html.ValidationMessageFor(model => model.SeatCapacity, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-5">
+                <input type="submit" value="💾 Save Changes" class="btn btn-primary btn-lg px-5" />
+                @Html.ActionLink("⬅️ Back to List", "Statistics", null, new { @class = "btn btn-secondary btn-lg px-5" })
+            </div>
+        }
+    </div>
+</div>

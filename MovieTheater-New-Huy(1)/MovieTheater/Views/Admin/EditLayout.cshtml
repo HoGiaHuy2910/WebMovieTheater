@@ -1,0 +1,429 @@
+﻿@{
+    ViewBag.Title = "EditLayout";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var room = ViewBag.Room as MovieTheater.Models.Room;
+    var layout = ViewBag.SeatLayout as List<List<string>>;
+    int seatCapacity = ViewBag.Capacity;
+    var seatTypeMap = ViewBag.SeatTypeMap as Dictionary<string, string>;
+
+    // 👉 Tính layout cũ
+    int layoutCols = layout?.Max(row => row.Count) ?? 0;
+    int layoutRows = layout?.Count ?? 0;
+
+    // 👉 Tính số cột & hàng cần thiết từ SeatCapacity
+    int expectedCols = (int)Math.Ceiling(seatCapacity / 3.0);
+    int expectedRows = (int)Math.Ceiling(seatCapacity / (double)expectedCols);
+
+    // 👉 Lấy lớn nhất giữa layout cũ và mong muốn
+    int numRows = layout.Count;
+    int numCols = layout.Max(row => row.Count);
+
+
+    // 👉 Tạo Dictionary map vị trí [row-col] => code
+    var layoutMap = new Dictionary<string, string>();
+    if (layout != null)
+    {
+        for (int i = 0; i < layout.Count; i++)
+        {
+            for (int j = 0; j < layout[i].Count; j++)
+            {
+                var code = layout[i][j];
+                if (!string.IsNullOrEmpty(code) && code != "null")
+                {
+                    layoutMap[$"{i}-{j}"] = code;
+                }
+            }
+        }
+    }
+}
+
+
+
+<div class="text-center py-4 bg-warning text-white rounded-3 shadow-sm">
+    <h2 class="mb-0 fw-bold"><i class="bi bi-grid-1x2-fill"></i> Chỉnh sửa sơ đồ ghế: @room.RoomName</h2>
+</div>
+
+<div class="container-fluid py-4" style="background-color: #242c36">
+
+    <div class="row g-4">
+
+        <!-- Bên trái: Sơ đồ ghế -->
+        <div class="col-lg-9">
+            <div class=" rounded shadow-sm p-3 border" style="background-color:#ccc">
+
+                @*<h5 class="text-center mb-3 text-primary fw-bold">🎫 Sơ đồ ghế</h5>*@
+
+                <div id="seatEditor" class="d-flex flex-column align-items-center gap-2">
+                    @for (int i = 0; i < numRows; i++)
+                    {
+                        <div class="d-flex justify-content-center seat-row" data-row="@i">
+                            @for (int j = 0; j < numCols; j++)
+                            {
+                                string key = $"{i}-{j}";
+                                string seatCode = layoutMap.ContainsKey(key) ? layoutMap[key] : null;
+
+                                bool isCouple = seatCode != null && seatCode.StartsWith("E");
+                                bool isSecondPartOfCouple = false;
+
+                                if (j > 0 && layoutMap.ContainsKey($"{i}-{j - 1}") &&
+                                    layoutMap[$"{i}-{j - 1}"] == seatCode && seatCode.StartsWith("E"))
+                                {
+                                    isSecondPartOfCouple = true;
+                                }
+
+                                if (isSecondPartOfCouple)
+                                {
+                                    continue;
+                                }
+
+                                <div class="seat-cell border bg-light d-flex align-items-center justify-content-center rounded"
+                                     style="width:@(isCouple ? "80px" : "40px"); height: 40px;"
+                                     data-pos="@key" data-span="@(isCouple ? 2 : 1)">
+                                    @if (!string.IsNullOrEmpty(seatCode))
+                                    {
+                                        string seatType = seatTypeMap.ContainsKey(seatCode) ? seatTypeMap[seatCode] : "Regular";
+                                        string btnClass = "btn btn-sm seat-draggable ";
+
+                                        if (seatType == "VIP")
+                                        {
+                                            btnClass += "vip-seat fw-bold";
+                                        }
+                                        else if (seatType == "Couple")
+                                        {
+                                            btnClass += "couple-seat-btn text-dark fw-bold";
+                                        }
+                                        else
+                                        {
+                                            btnClass += "btn-success";
+                                        }
+
+                                        <button class="@btnClass"
+                                                draggable="true"
+                                                data-code="@seatCode"
+                                                data-type="@seatType"
+                                                data-pos="@key"
+                                                style="width: 48px; height: 40px;">
+                                            @seatCode
+                                        </button>
+                                    }
+                                </div>
+
+                                if (isCouple)
+                                {
+                                    <div class="seat-cell d-none border bg-light rounded"
+                                         style="width: 48px; height: 40px;"
+                                         data-pos="@($"{i}-{j + 1}")">
+                                        <!-- Ghế đôi phụ -->
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Bên phải: Ghế chưa gán -->
+        <div class="col-lg-3">
+            <div class=" rounded shadow-sm p-3 border d-flex flex-column gap-3" style="background-color:#ccc">
+
+                <div class="scroll-box bg-light p-2 border rounded" style="max-height: 400px; overflow-y: auto;">
+                    <h6 class="text-center fw-bold mb-2">🎯 Ghế chưa gán</h6>
+                    <div id="unassignedSeats" class="d-flex flex-wrap gap-2 justify-content-center">
+                        @foreach (var code in ViewBag.UnusedSeats as List<string>)
+                        {
+                            string seatType = seatTypeMap.ContainsKey(code) ? seatTypeMap[code] : "Regular";
+                            string btnClass = "btn btn-sm seat-draggable ";
+                            if (seatType == "VIP")
+                            {
+                                btnClass += "vip-seat fw-bold";
+                            }
+                            else if (seatType == "Couple")
+                            {
+                                btnClass += "couple-seat-btn text-dark fw-bold";
+                            }
+                            else
+                            {
+                                btnClass += "btn-success";
+                            }
+
+                            <button class="@btnClass"
+                                    draggable="true"
+                                    data-code="@code"
+                                    data-type="@seatType"
+                                    data-pos=""
+                                    style="width: 48px; height: 40px;">
+                                @code
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div id="trashZone" class="border border-danger bg-white text-danger text-center py-2 rounded">
+                    🗑️ <strong>Kéo ghế vào đây để xóa</strong>
+                </div>
+
+                <button id="btnSaveLayout" class="btn btn-primary fw-bold shadow-sm">
+                    💾 Lưu sơ đồ
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let draggedSeatHTML = "";
+    let draggedSeatType = "";
+    let draggedOriginPos = "";
+    let draggedOriginPosRight = "";
+
+    function parsePos(posStr) {
+        let [r, c] = posStr.split('-').map(x => parseInt(x));
+        return [r, c];
+    }
+
+    function buildPos(r, c) {
+        return `${r}-${c}`;
+    }
+
+    $(document).ready(function () {
+
+        // 👉 Drag Start
+        $(document).on('dragstart', '.seat-draggable', function (e) {
+            let seatButton = $(this);
+            draggedSeatHTML = seatButton.prop('outerHTML');
+            draggedSeatType = seatButton.data('type');
+
+            // Nếu kéo từ scroll box thì không có .seat-cell
+            let currentCell = seatButton.closest('.seat-cell');
+            draggedOriginPos = currentCell.length > 0 ? currentCell.data('pos') : "";
+
+            currentCell.addClass('drag-origin');
+
+            if (draggedSeatType === "Couple" && draggedOriginPos) {
+                let [row, col] = parsePos(draggedOriginPos);
+                draggedOriginPosRight = buildPos(row, col + 1);
+                $(`.seat-cell[data-pos='${draggedOriginPosRight}']`).addClass('drag-origin');
+            }
+
+            e.originalEvent.dataTransfer.setData('text/plain', draggedSeatHTML);
+            seatButton.addClass('dragging');
+        });
+
+        $(document).on('dragend', '.seat-draggable', function () {
+            $(this).removeClass('dragging');
+        });
+
+        $('.seat-cell').on('dragover', function (e) {
+            e.preventDefault();
+        });
+
+        $('.seat-cell').on('drop', function (e) {
+            e.preventDefault();
+
+            let thisCell = $(this);
+            let currentPos = thisCell.data('pos');
+            let [row, col] = parsePos(currentPos);
+            if (isNaN(row) || isNaN(col)) {
+                console.error("❌ currentPos không hợp lệ:", currentPos);
+                return;
+            }
+
+            let isFromScrollBox = draggedOriginPos === "";
+
+            let oldCell = $(`.seat-cell[data-pos='${draggedOriginPos}']`);
+            let oldNextCell = $(`.seat-cell[data-pos='${buildPos(...parsePos(draggedOriginPos || "0-0"))[0]}-${parsePos(draggedOriginPos || "0-0")[1] + 1}']`);
+
+            if (draggedSeatType === "Couple") {
+                let currentPosRight = buildPos(row, col + 1);
+                let nextCell = $(`.seat-cell[data-pos='${currentPosRight}']`);
+
+                if (
+                    thisCell.find('.seat-draggable').length > 0 ||
+                    nextCell.length === 0 ||
+                    nextCell.find('.seat-draggable').length > 0
+                ) {
+                    alert("⚠️ Không thể đặt ghế đôi tại đây!");
+                    return;
+                }
+
+                // Nếu không kéo từ scroll box thì cần xóa ghế cũ
+                if (!isFromScrollBox) {
+                    oldCell.empty().css('width', '40px').removeClass('d-none');
+                    oldNextCell.empty().css('width', '40px').removeClass('d-none');
+                }
+
+                thisCell.html(draggedSeatHTML).css('width', '80px');
+                // ✅ Nếu ghế được kéo từ vùng unassigned, xóa bản gốc ở đó
+                $(`#unassignedSeats .seat-draggable[data-code='${thisCell.find('.seat-draggable').data('code')}']`).remove();
+
+                thisCell.find('.seat-draggable').attr('data-pos', currentPos);
+
+                if (nextCell.length > 0) {
+                    nextCell.html('').addClass('d-none');
+                }
+
+            } else {
+
+                if (thisCell.find('.seat-draggable').length > 0) {
+                    alert("⚠️ Ô này đã có ghế!");
+                    return;
+                }
+
+                if (!isFromScrollBox) {
+                    oldCell.empty().css('width', '40px').removeClass('d-none');
+                }
+
+                thisCell.html(draggedSeatHTML).css('width', '40px');
+                $(`#unassignedSeats .seat-draggable[data-code='${thisCell.find('.seat-draggable').data('code')}']`).remove();
+                thisCell.find('.seat-draggable').attr('data-pos', currentPos);
+            }
+
+            $('.drag-origin').removeClass('drag-origin');
+            draggedSeatHTML = "";
+            draggedSeatType = "";
+            draggedOriginPos = "";
+            draggedOriginPosRight = "";
+        });
+
+    });
+</script>
+
+<script>
+    $('#btnSaveLayout').click(function () {
+        let layoutMap = {};
+
+        $('.seat-draggable').each(function () {
+            let $btn = $(this);
+            let code = $btn.data('code');
+            let type = $btn.data('type');
+            let pos = $btn.data('pos');
+
+            if (!pos) return;
+            let [r, c] = pos.split('-').map(x => parseInt(x));
+            if (isNaN(r) || isNaN(c)) return;
+
+            if (!layoutMap[r]) layoutMap[r] = [];
+
+            layoutMap[r][c] = code;
+
+            if (type === "Couple") {
+                layoutMap[r][c + 1] = code;
+            }
+        });
+
+        let layout = [];
+        let maxCols = 0;
+        const rowIndices = Object.keys(layoutMap).map(r => parseInt(r));
+        const maxRows = rowIndices.length > 0 ? Math.max(...rowIndices) : 0;
+
+        for (let r = 0; r <= maxRows; r++) {
+            let row = layoutMap[r] || [];
+            let resultRow = [];
+
+            for (let c = 0; c < row.length; c++) {
+                resultRow.push(row[c] || "null");
+            }
+
+            layout.push(resultRow);
+            if (resultRow.length > maxCols) maxCols = resultRow.length;
+        }
+
+        layout = layout.map(row => {
+            while (row.length < maxCols) row.push("null");
+            return row;
+        });
+
+        let layoutJson = JSON.stringify(layout);
+        let roomId = @room.RoomID;
+
+        $.post('@Url.Action("SaveLayout", "Admin")', {
+            roomId: roomId,
+            layoutJson: layoutJson
+        })
+            .done(function (res) {
+                if (res.success) {
+                    alert("✅ Lưu thành công!");
+                    window.location.href = res.redirectUrl;
+                } else {
+                    alert("❌ Lưu thất bại!");
+                }
+            })
+            .fail(function () {
+                alert("⚠️ Có lỗi xảy ra khi gửi dữ liệu!");
+            });
+    });
+</script>
+
+<script>
+    $('#trashZone').on('dragover', function (e) {
+        e.preventDefault();
+    });
+
+    $('#trashZone').on('drop', function (e) {
+        e.preventDefault();
+        if (!draggedSeatHTML || !draggedOriginPos) return;
+
+        $(`.seat-cell[data-pos='${draggedOriginPos}']`).empty().css('width', '40px');
+
+        if (draggedSeatType === "Couple") {
+            let [r, c] = parsePos(draggedOriginPos);
+            let right = buildPos(r, c + 1);
+            $(`.seat-cell[data-pos='${right}']`).empty().removeClass('d-none').css('width', '40px');
+        }
+
+        $('.drag-origin').removeClass('drag-origin');
+        draggedSeatHTML = draggedSeatType = draggedOriginPos = draggedOriginPosRight = "";
+        $('#btnSaveLayout').click();
+    });
+
+    // Ngăn kéo layout làm di chuyển nhiều phần tử
+    $('#seatEditor').on('mousedown', function (e) {
+        if (e.target.classList.contains('seat-draggable')) return; // Cho phép kéo ghế
+        e.preventDefault(); // Ngăn kéo nguyên cụm
+    });
+
+</script>
+
+
+
+
+
+
+
+
+
+<style>
+    .couple-seat-btn {
+        background-color: palevioletred;
+        width: 80px !important;
+        border: 2px solid transparent;
+    }
+
+        .couple-seat-btn:hover {
+            background-color: deeppink;
+        }
+
+    .vip-seat {
+        background-color: gold;
+        color: black;
+        border: 1px solid #aaa;
+    }
+    /* Ngăn người dùng select chuột kéo */
+    /* Ngăn chọn bất cứ thứ gì bên trong sơ đồ ghế */
+    #seatEditor, #seatEditor * {
+        user-select: none;
+        -webkit-user-select: none;
+        -ms-user-select: none;
+    }
+
+
+    /* Ngăn kéo nguyên layout */
+    .seat-row, .seat-cell {
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+
+</style>

@@ -1,0 +1,64 @@
+﻿@model MovieTheater.Models.QRConfirm
+@{
+    ViewBag.Title = "Confirm";
+    Layout = "~/Views/Shared/_BankingLayout.cshtml";
+}
+
+<div class="confirm-container">
+    <h5 class="text-center text-success mb-4">Xác nhận chuyển khoản</h5>
+
+    <div class="amount-display text-center">
+        @String.Format("{0:N0}", Model.Amount) VND
+    </div>
+
+    <div class="info-line">
+        <span class="label">👤 Người nhận:</span>
+        <span class="value">@Model.ReceiverName</span>
+    </div>
+
+    <div class="info-line">
+        <span class="label">👤 Người chuyển:</span>
+        <span class="value">@Model.SenderName (ID: @Model.SenderCustomerId)</span>
+    </div>
+
+    <div class="info-line">
+        <span class="label">📝 Nội dung:</span>
+        <span class="value">@Model.TransferContent</span>
+    </div>
+
+    <div class="info-line">
+        <span class="label">⏱️ Thời điểm:</span>
+        <span class="value">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+    </div>
+
+    <hr />
+    <h6 class="text-primary fw-bold mb-2">🎫 Thông tin các vé:</h6>
+
+    <table class="table table-bordered text-center">
+        <thead class="table-secondary">
+            <tr>
+                <th>🎬 Phim</th>
+                <th>💺 Ghế</th>
+                <th>🏠 Phòng</th>
+                <th>🕒 Suất chiếu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.BookingDetails)
+            {
+                <tr>
+                    <td>@item.MovieName</td>
+                    <td>@item.Seat</td>
+                    <td>@item.Room</td>
+                    <td>@item.Showtime</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <form method="post" action="/QR/ConfirmTransfer">
+        <button type="submit" class="btn btn-success btn-confirm">
+            ✅ XÁC NHẬN CHUYỂN KHOẢN
+        </button>
+    </form>
+</div>

@@ -1,0 +1,859 @@
+﻿@model MovieTheater.Models.MoviesonShowTimes
+@using PagedList.Mvc
+@using PagedList
+
+@{
+    ViewBag.Title = "Detail";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var allReviews = ViewBag.Reviews as List<MovieTheater.Models.ReviewViewModel>;
+    var parentReviews = ViewBag.ParentReviews as PagedList.IPagedList<MovieTheater.Models.ReviewViewModel>;
+
+    var likedReviews = (ViewBag.LikedReviews as List<int>) ?? new List<int>();
+
+    var currentUser = Session["User"] as MovieTheater.Models.Customer;
+    var isAdmin = currentUser?.Username != null && currentUser.Username.Contains("/admin");
+}
+
+
+<section class="movie-detail-section my-5">
+    <div id="detail" class="card shadow-lg p-4">
+        <h2 class="mb-4">@Model.MovieName</h2>
+
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <img src="@Url.Content(Model.PosterURL)" alt="Movie Poster" class="img-fluid rounded">
+            </div>
+            <div class="col-md-8">
+                <h4 class="card-title">@Model.MovieName</h4>
+                <p><strong>Genre:</strong> @Model.Genre</p>
+                <p><strong>Duration:</strong> @Model.Duration phút</p>
+                <p><strong>Rating:</strong> @Html.Raw(RenderStars(Model.Rating ?? 0)) (@Model.Rating / 10)</p>
+                <p><strong>Description:</strong> @Model.Description</p>
+                <div class="mt-4">
+                    @if (Model.ShowtimeID != null)
+                    {
+                        @Html.ActionLink("🎟 Buy Ticket", "SeatSelection", "SeatLoad",
+                            new { movieId = Model.MovieID },
+                            new { @class = "btn btn-primary me-2" })
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary me-2" disabled>⏳ Chưa có suất chiếu</button>
+                    }
+                    @Html.ActionLink("⬅ Back to Home", "HomeCarousel", "Home", null, new { @class = "btn btn-secondary" })
+
+                    @{
+                        var customer = Session["User"] as MovieTheater.Models.Customer;
+                        var customerId = customer?.CustomerID ?? 0;
+                        var movieId = Model.MovieID;
+                        bool isLiked = ViewBag.IsLiked ?? false;
+                        bool isSaved = ViewBag.IsSaved ?? false;
+                    }
+
+                    @if (customer != null)
+                    {
+                        <button id="likeBtn" data-movie-id="@movieId" data-customer-id="@customerId"
+                                class="btn @(isLiked ? "btn-danger" : "btn-outline-danger")">
+                            <i class="bi @(isLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                            <span class="like-text"> @(isLiked ? "Đã yêu thích" : "Yêu thích")</span>
+                        </button>
+
+                        <button id="saveBtn" data-movie-id="@movieId" data-customer-id="@customerId"
+                                class="btn @(isSaved ? "btn-success" : "btn-outline-success") ms-2">
+                            <i class="bi @(isSaved ? "bi-bookmark-fill" : "bi-bookmark")"></i>
+                            <span class="save-text">@(isSaved ? "Đã lưu" : "Lưu")</span>
+                        </button>
+
+                    }
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-5 p-4">
+        <h3 class="card-title mb-4">Reviews</h3>
+
+
+        @if (parentReviews == null)//|| !parentReviews.Any()
+        {
+            <p>No reviews yet. Be the first to review!</p>
+        }
+        else
+        {
+            <p class="text-success">Reviews count: @parentReviews.TotalItemCount</p>
+
+            foreach (var review in parentReviews)
+            {
+                <div class="border-bottom py-3 review-item" data-reviewid="@review.ReviewID">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>@(string.IsNullOrEmpty(review.CustomerName) ? "Unknown" : review.CustomerName)</strong> rated:
+                            @Html.Raw(RenderStars(review.Rating ?? 0))
+                        </div>
+                        <div>
+
+                            @*nút xóa sửa review cha*@
+                            @if ((currentUser?.CustomerID == review.CustomerID) || isAdmin)
+                            {
+                                <div class="dropdown d-inline">
+                                    <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item btn-delete-review"
+                                               href="javascript:void(0);"
+                                               data-reviewid="@review.ReviewID"
+                                               onclick="DeleteParentReview(@review.ReviewID)">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item edit-review"
+                                               href="javascript:void(0);"
+                                               data-id="@review.ReviewID"
+                                               data-rating="@review.Rating"
+                                               data-description="@review.Description">
+                                                <i class="bi bi-pencil"></i> Sửa
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            }
+
+                            <button class="btn-like btn btn-outline-primary"
+                                    data-reviewid="@review.ReviewID"
+                                    onclick="ToggleLike(@review.ReviewID)">
+                                <i class="bi @(review.IsLikedByCurrentUser ? "bi-hand-thumbs-up-fill" : "bi-hand-thumbs-up")"></i>
+                                @(review.IsLikedByCurrentUser ? "Liked" : "Like")
+                            </button>
+                            <span class="like-count">@review.Likes</span>
+
+                        </div>
+                    </div>
+                    <p class="mt-2">@(string.IsNullOrEmpty(review.Description) ? "No description." : review.Description)</p>
+
+                    <button class="btn btn-sm btn-outline-secondary mt-2 btn-reply"
+                            data-reviewid="@review.ReviewID"
+                            data-username="@review.CustomerName">
+                        <i class="bi bi-reply"></i> Reply
+                    </button>
+
+                    <div class="reply-form mt-2" id="reply-form-@review.ReviewID" style="display:none;">
+                        <textarea id="reply-description-@review.ReviewID" class="form-control" placeholder="Enter your reply here..."></textarea>
+                        <button class="btn-submit-reply btn-sm btn-primary mt-2" onclick="SubmitReply(@review.ReviewID, $('#reply-description-@review.ReviewID').val())">
+                            Submit Reply
+                        </button>
+                    </div>
+
+                    @{
+                        var replies = allReviews?.Where(r => r.ParentReviewID == review.ReviewID).ToList();
+                    }
+                    @if (replies != null && replies.Count() > 0) // Sử dụng Count thay vì Any() để chắc chắn danh sách có dữ liệu
+                    {
+                        <button class="btn btn-link btn-sm show-replies-btn"
+                                data-reviewid="@review.ReviewID">
+                            <i class="bi bi-caret-down-fill"></i> Show replies
+                        </button>
+
+                        <div class="replies mt-2 ps-3" id="replies-@review.ReviewID" style="display: none;">
+                            @foreach (var reply in replies)
+                            {
+                                <div class="border-start ps-3 mb-2 mt-2">
+                                    <strong>@(string.IsNullOrEmpty(reply.CustomerName) ? "Unknown" : reply.CustomerName)</strong> replied:
+
+                                    @* Nút xóa reply (chỉ hiện nếu là chính chủ hoặc admin) *@
+                                    <div class="d-flex justify-content-between align-items-start mb-2 pe-2">
+                                        <p>@reply.Description</p>
+
+                                        @if ((currentUser?.CustomerID == reply.CustomerID) || isAdmin)
+                                        {
+                                            //nút xóa sửa review con
+                                            <div class="dropdown d-inline">
+                                                <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a class="dropdown-item delete-review"
+                                                           href="javascript:void(0);"
+                                                           data-id="@reply.ReviewID">
+                                                            <i class="bi bi-trash"></i> Xóa
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item edit-reply"
+                                                           href="javascript:void(0);"
+                                                           data-id="@reply.ReviewID"
+                                                           data-description="@reply.Description">
+                                                            <i class="bi bi-pencil"></i> Sửa
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                </div>
+            }
+
+            <!-- Phân trang review -->
+            <nav aria-label="Page navigation" class="my-4">
+                <ul class="pagination justify-content-center pagination-lg">
+                    @if (ViewBag.ParentReviews.HasPreviousPage)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Detail", "Home", new { Movieid = Model.MovieID, page = 1 })"><<</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Detail", "Home", new { Movieid = Model.MovieID, page = ViewBag.ParentReviews.PageNumber - 1 })"><</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled"><span class="page-link"><<</span></li>
+                        <li class="page-item disabled"><span class="page-link"><</span></li>
+                    }
+
+                    @for (int i = 1; i <= ViewBag.ParentReviews.PageCount; i++)
+                    {
+                        if (i == ViewBag.ParentReviews.PageNumber)
+                        {
+                            <li class="page-item active"><span class="page-link">@i</span></li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Detail", "Home", new { Movieid = Model.MovieID, page = i })">@i</a>
+                            </li>
+                        }
+                    }
+
+                    @if (ViewBag.ParentReviews.HasNextPage)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Detail", "Home", new { Movieid = Model.MovieID, page = ViewBag.ParentReviews.PageNumber + 1 })">></a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Detail", "Home", new { Movieid = Model.MovieID, page = ViewBag.ParentReviews.PageCount })">>></a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled"><span class="page-link">></span></li>
+                        <li class="page-item disabled"><span class="page-link">>></span></li>
+                    }
+                </ul>
+            </nav>
+
+
+        }
+        <!-- Modal edit review -->
+        <div class="modal fade" id="editReviewModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Sửa đánh giá</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editReviewId">
+                        <label for="editRating">Số sao:</label>
+                        <input type="number" id="editRating" class="form-control" min="1" max="5">
+                        <label for="editDescription" class="mt-2">Nội dung:</label>
+                        <textarea id="editDescription" class="form-control"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" id="saveEditReview">Lưu thay đổi</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal edit reply -->
+        <div class="modal fade" id="editReplyModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Sửa bình luận</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editReplyId">
+                        <label for="editReplyDescription">Nội dung:</label>
+                        <textarea id="editReplyDescription" class="form-control"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" id="saveEditReply">Lưu thay đổi</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+    $(document).ready(function () {
+        $('#likeBtn').on('click', function () {
+            const btn = $(this);
+            const movieId = btn.data('movie-id');
+            const customerId = btn.data('customer-id');
+
+            $.post('@Url.Action("ToggleMovieLike", "Home")', { movieId: movieId, customerId: customerId }, function (result) {
+                if (result.success) {
+                    const icon = btn.find('i');
+                    const textSpan = btn.find('.like-text');
+
+                    if (result.isLiked) {
+                        btn.removeClass('btn-outline-danger').addClass('btn-danger');
+                        icon.removeClass('bi-heart').addClass('bi-heart-fill');
+                        textSpan.text('Đã yêu thích');
+                    } else {
+                        btn.removeClass('btn-danger').addClass('btn-outline-danger');
+                        icon.removeClass('bi-heart-fill').addClass('bi-heart');
+                        textSpan.text('Yêu thích');
+                    }
+                } else {
+                    alert(result.message || 'Đã có lỗi xảy ra.');
+                }
+            });
+        });
+
+        // Nút Save
+        $('#saveBtn').on('click', function () {
+            var movieId = $(this).data('movie-id');
+
+            $.post('@Url.Action("ToggleMovieSave", "Home")', { movieId: movieId }, function (res) {
+                if (res.success) {
+                    const btn = $('#saveBtn');
+                    const icon = btn.find('i');
+                    const textSpan = btn.find('.save-text');
+
+                    if (res.isSaved) {
+                        btn.removeClass('btn-outline-success').addClass('btn-success');
+                        icon.removeClass('bi-bookmark').addClass('bi-bookmark-fill');
+                        textSpan.text('Đã lưu');
+                    } else {
+                        btn.removeClass('btn-success').addClass('btn-outline-success');
+                        icon.removeClass('bi-bookmark-fill').addClass('bi-bookmark');
+                        textSpan.text('Lưu');
+                    }
+                } else {
+                    alert(res.message || "Có lỗi xảy ra!");
+                }
+            });
+        });
+    });
+</script>
+
+
+
+
+<script>
+// Xóa review cha
+function DeleteParentReview(reviewId) {
+  if (!confirm("Are you sure you want to delete this review and all its replies?")) {
+    return;
+  }
+
+  $.ajax({
+    url: '@Url.Action("DeleteParentReview", "Home")', // Gọi action xóa review cha
+    type: 'POST',
+    data: { reviewId: reviewId },
+    success: function (response) {
+      if (response.success) {
+        alert("Review and replies deleted successfully.");
+        location.reload();
+      } else {
+        alert(response.message);
+      }
+    },
+    error: function () {
+      alert("Error deleting review.");
+    }
+  });
+}
+
+// Xóa review con (reply)
+$(document).on("click", ".delete-review", function () {
+  var reviewId = $(this).data("id");
+
+  if (confirm("Bạn có chắc chắn muốn xóa đánh giá này không?")) {
+    $.ajax({
+      url: '@Url.Action("DeleteChildReview", "Home")', // Gọi action xóa review con
+      type: 'POST',
+      data: { reviewId: reviewId },
+      success: function (response) {
+        if (response.success) {
+          alert(response.message);
+          location.reload(); // hoặc xóa thẻ HTML tương ứng bằng JS
+        } else {
+          alert(response.message);
+        }
+      },
+      error: function () {
+        alert("Có lỗi xảy ra khi gửi yêu cầu xóa.");
+      }
+    });
+  }
+});
+
+</script>
+
+
+<script>
+    // Handle the submission of the reply
+    function SubmitReply(reviewId) {
+        var replyDescription = $('#reply-description-' + reviewId).val();
+
+        if (!replyDescription) {
+            alert('Please enter a reply.');
+            return;
+        }
+
+        // Submit the reply to the server (using AJAX or form submission)
+        $.ajax({
+            url: '@Url.Action("SubmitReply", "Home")',
+            type: 'POST',
+            data: {
+                reviewId: reviewId,
+                description: replyDescription
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Optionally, reload the reviews or append the reply
+                    alert('Reply submitted successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to submit reply.');
+                }
+            },
+            error: function() {
+                alert('Error submitting reply.');
+            }
+        });
+    }
+</script>
+
+<script>
+    // Mở modal edit review (cha)
+    $(document).on("click", ".edit-review", function () {
+        var id = $(this).data("id");
+        var rating = $(this).data("rating");
+        var desc = $(this).data("description");
+
+        $("#editReviewId").val(id);
+        $("#editRating").val(rating);
+        $("#editDescription").val(desc);
+        $("#editReviewModal").modal("show");
+    });
+
+    // Mở modal edit reply (con)
+    $(document).on("click", ".edit-reply", function () {
+        var id = $(this).data("id");
+        var desc = $(this).data("description");
+
+        $("#editReplyId").val(id);
+        $("#editReplyDescription").val(desc);
+        $("#editReplyModal").modal("show");
+    });
+
+    // Gửi AJAX để lưu review cha
+    $("#saveEditReview").click(function () {
+        $.ajax({
+            url: '@Url.Action("EditReview", "Home")',
+            type: 'POST',
+            data: {
+                reviewId: $("#editReviewId").val(),
+                rating: $("#editRating").val(),
+                description: $("#editDescription").val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message);
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            }
+        });
+    });
+
+    // Gửi AJAX để lưu review con
+    $("#saveEditReply").click(function () {
+        $.ajax({
+            url: '@Url.Action("EditReply", "Home")',
+            type: 'POST',
+            data: {
+                reviewId: $("#editReplyId").val(),
+                description: $("#editReplyDescription").val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message);
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            }
+        });
+    });
+</script>
+
+
+<!-- FORM ĐÁNH GIÁ -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div id="review" class="card shadow mt-5 p-4">
+    <div class="card-body">
+        <h4 class="card-title">Write a Review</h4>
+        <form method="post" action="@Url.Action("Review", "Home")">
+            <input type="hidden" name="MovieID" value="@Model.MovieID" />
+            <input type="hidden" name="ParentReviewID" id="ParentReviewID" value="" />
+            <div id="replyingTo" class="mb-2 text-muted" style="display: none;"></div>
+
+            <div class="mb-3">
+                <label for="Rating" class="form-label">Đánh giá</label>
+                <select class="form-select" id="Rating" name="Rating" required>
+                    <option value="2">1 - Rất tệ</option>
+                    <option value="4">2 - Tệ</option>
+                    <option value="6">3 - Bình thường</option>
+                    <option value="8">4 - Tốt</option>
+                    <option value="10">5 - Rất tốt</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="Description" class="form-label">Mô tả</label>
+                <textarea class="form-control" id="Description" name="Description" rows="4" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">Gửi Đánh Giá</button>
+            <script>
+                $('form').on('submit', function () {
+                    return confirm('Bạn có chắc chắn muốn gửi đánh giá này không?');
+                });
+            </script>
+        </form>
+    </div>
+</div>
+
+<!-- SCRIPT -->
+<script>
+$(document).on('click', '.btn-like', function () {
+    console.log('Like button clicked!');  // Check if the event is firing
+    var btn = $(this);
+    var reviewId = btn.data('reviewid');
+    console.log('Review ID:', reviewId);  // Ensure reviewId is being passed correctly
+
+    $.post('@Url.Action("ToggleLike", "Home")', { reviewId: reviewId })
+        .done(function (data) {
+            console.log('Response:', data);  // Check the server response
+            if (!data.success) {
+                alert(data.message);
+                return;
+            }
+            if (data.liked) {
+                btn.removeClass('btn-outline-primary').addClass('btn-primary').html('<i class="bi bi-hand-thumbs-up-fill"></i> Liked');
+            } else {
+                btn.removeClass('btn-primary').addClass('btn-outline-primary').html('<i class="bi bi-hand-thumbs-up"></i> Like');
+            }
+            btn.closest('.d-flex').find('.like-count').text(data.likes);
+        })
+        .fail(function (xhr, status, error) {
+            console.log('Error:', error);  // Log the error to the console
+            alert("Đã xảy ra lỗi, vui lòng thử lại.");
+        });
+});
+
+$(document).on('click', '.btn-reply', function () {
+    var reviewId = $(this).data('reviewid');
+    var username = $(this).data('username');
+
+    // Hiển thị thông báo "Replying to" nếu có
+    $('#replyingTo').text('Replying to: ' + username).show();
+
+    // Đặt reviewId vào input ParentReviewID
+    $('#ParentReviewID').val(reviewId);
+});
+
+    // Handle the submission of the reply
+    function SubmitReply(reviewId) {
+        var replyDescription = $('#reply-description-' + reviewId).val();
+
+        if (!replyDescription) {
+            alert('Please enter a reply.');
+            return;
+        }
+
+        // Submit the reply to the server (using AJAX or form submission)
+        $.ajax({
+            url: '@Url.Action("SubmitReply", "Home")',
+            type: 'POST',
+            data: {
+                reviewId: reviewId,
+                description: replyDescription
+            },
+            success: function (response) {
+
+                console.log(response);
+                console.log("ReviewId: " + reviewId);
+                console.log("Description: " + replyDescription);
+
+                if (response.success) {
+                    // Optionally, reload the reviews or append the reply
+                    alert('Reply submitted successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to submit reply.');
+                }
+            },
+            error: function() {
+                alert('Error submitting reply.');
+            }
+        });
+    }
+
+    $(document).on('click', '.show-replies-btn', function () {
+        var reviewId = $(this).data('reviewid');
+        var repliesContainer = $('#replies-' + reviewId);
+
+        // Toggle câu trả lời
+        repliesContainer.toggle();
+
+        // Thay đổi văn bản và biểu tượng mũi tên
+        if (repliesContainer.is(':visible')) {
+            $(this).html('<i class="bi bi-caret-up-fill"></i> Hide replies'); // Nếu mở, hiển thị nút ẩn
+        } else {
+            $(this).html('<i class="bi bi-caret-down-fill"></i> Show replies'); // Nếu ẩn, hiển thị nút hiển thị
+        }
+    });
+
+    // Toggle show reply form
+    $(document).on('click', '.btn-reply', function () {
+        var reviewId = $(this).data('reviewid');
+        $('#reply-form-' + reviewId).toggle();
+    });
+</script>
+
+
+@functions {
+    public string RenderStars(decimal rating)
+    {
+        var starHtml = "";
+        decimal starDecimal = rating / 2; // Convert thang điểm 10 về 5 sao
+        int fullStars = (int)Math.Floor(starDecimal);
+        decimal remaining = starDecimal - fullStars;
+
+        for (int i = 0; i < fullStars; i++)
+        {
+            starHtml += "<span style='color: gold; font-size: 1.2rem;'>&#9733;</span>";
+        }
+
+        if (remaining > 0)
+        {
+            starHtml += @"
+<span style='position: relative; display: inline-block; width: 24px;'>
+<span style='color: lightgray; font-size: 1.2rem;'>&#9733;</span>
+<span style='color: gold; position: absolute; top: 0; left: 0; width:" + (remaining * 100) + @"%; overflow: hidden; font-size: 1.2rem;'>&#9733;</span>
+</span>";
+        }
+
+        for (int i = fullStars + (remaining > 0 ? 1 : 0); i < 5; i++)
+        {
+            starHtml += "<span style='color: lightgray; font-size: 1.2rem;'>&#9733;</span>";
+        }
+
+        return starHtml;
+    }
+}
+
+
+<style>
+    /* Nút show replies */
+    .show-replies-btn {
+        font-size: 16px;
+        color: #fff; /* Màu chữ trắng */
+        background-color: #007bff; /* Màu nền xanh dương nhẹ */
+        padding: 8px 16px;
+        border-radius: 30px; /* Viền tròn */
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px; /* Khoảng cách giữa icon và chữ */
+        cursor: pointer;
+        transition: all 0.3s ease-in-out; /* Hiệu ứng mượt mà */
+    }
+
+        /* Khi hover vào */
+        .show-replies-btn:hover {
+            background-color: #0056b3; /* Màu nền khi hover */
+            transform: translateY(-2px); /* Hiệu ứng nâng lên khi hover */
+        }
+
+        /* Hiệu ứng khi nhấn */
+        .show-replies-btn:active {
+            transform: translateY(2px); /* Hiệu ứng khi nhấn */
+        }
+
+        /* Hiển thị icon mũi tên */
+        .show-replies-btn i {
+            font-size: 18px;
+        }
+
+    /* Nút Like */
+    .btn-like {
+        font-size: 16px;
+        color: #ffffff; /* Chữ trắng để nổi bật trên nền màu */
+        background-color: #007bff; /* Nền xanh dương */
+        padding: 10px 20px;
+        border-radius: 30px; /* Viền tròn hơn */
+        display: inline-flex;
+        align-items: center;
+        gap: 10px; /* Khoảng cách giữa icon và chữ */
+        cursor: pointer;
+        transition: all 0.3s ease-in-out; /* Hiệu ứng mượt mà */
+        border: 1px solid #007bff; /* Viền xanh dương */
+        box-shadow: 0 4px 6px rgba(0, 123, 255, 0.3); /* Bóng đổ nhẹ */
+    }
+
+        /* Khi hover vào nút Like */
+        .btn-like:hover {
+            background-color: #0056b3; /* Màu nền tối hơn khi hover */
+            color: #ffffff; /* Màu chữ trắng giữ nguyên */
+            transform: translateY(-4px); /* Nâng cao khi hover */
+            box-shadow: 0 8px 12px rgba(0, 123, 255, 0.4); /* Tăng bóng đổ khi hover */
+        }
+
+        /* Khi click vào nút Like */
+        .btn-like:active {
+            transform: translateY(2px); /* Hiệu ứng nhấn khi click */
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2); /* Giảm bóng khi click */
+        }
+
+        /* Cập nhật icon cho nút Like */
+        .btn-like i {
+            font-size: 20px; /* Kích thước icon lớn hơn */
+            transition: transform 0.3s ease-in-out; /* Hiệu ứng chuyển động cho icon */
+        }
+
+        /* Khi hover vào icon */
+        .btn-like:hover i {
+            transform: rotate(15deg); /* Xoay nhẹ icon khi hover */
+        }
+
+
+    /* Nút Reply */
+    .btn-reply {
+        font-size: 14px;
+        color: #6c757d; /* Màu chữ xám */
+        background-color: transparent; /* Nền trong suốt */
+        padding: 6px 14px;
+        border-radius: 25px; /* Viền tròn */
+        display: inline-flex;
+        align-items: center;
+        gap: 8px; /* Khoảng cách giữa icon và chữ */
+        cursor: pointer;
+        transition: all 0.3s ease-in-out; /* Hiệu ứng mượt mà */
+        border: 1px solid #6c757d; /* Viền xám */
+    }
+
+        /* Khi hover vào nút Reply */
+        .btn-reply:hover {
+            background-color: #f8f9fa; /* Nền sáng khi hover */
+            color: #0056b3; /* Màu chữ xanh đậm khi hover */
+            transform: translateY(-2px); /* Hiệu ứng nâng lên khi hover */
+        }
+
+        /* Cập nhật icon cho nút Like và Reply */
+        .btn-like i, .btn-reply i {
+            font-size: 18px; /* Kích thước icon */
+        }
+
+    /* Style for Submit Reply Button */
+    .btn-submit-reply {
+        background: linear-gradient(145deg, #6c63ff, #5f50ea); /* Gradient background */
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 30px; /* Rounded corners */
+        cursor: pointer;
+        transition: all 0.3s ease-in-out; /* Smooth transition */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    }
+
+        /* Hover effect */
+        .btn-submit-reply:hover {
+            background: linear-gradient(145deg, #5f50ea, #6c63ff);
+            transform: translateY(-2px); /* Slight lift on hover */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Enhance shadow on hover */
+        }
+</style>
+
+
+<style>
+    .movie-detail-section {
+        background-color: #f8f9fa; /* Màu nền nhẹ */
+        border-radius: 15px;
+        padding: 30px;
+    }
+
+        .movie-detail-section .card {
+            border-radius: 15px;
+        }
+
+        .movie-detail-section h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .movie-detail-section .card-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .movie-detail-section img {
+            max-height: 450px;
+            object-fit: cover;
+        }
+
+        .movie-detail-section .btn {
+            font-size: 1.1rem;
+            padding: 10px 20px;
+        }
+
+        .movie-detail-section .review-item {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+            .movie-detail-section .review-item .btn-like,
+            .movie-detail-section .review-item .btn-reply {
+                font-size: 0.9rem;
+            }
+
+        .movie-detail-section .replies {
+            background-color: #f1f1f1;
+            border-radius: 10px;
+            padding: 10px;
+        }
+</style>
+
+
+

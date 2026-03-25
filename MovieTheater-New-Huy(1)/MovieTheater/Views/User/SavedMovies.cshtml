@@ -1,0 +1,159 @@
+﻿
+@{
+    ViewBag.Title = "SavedMovies";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model PagedList.IPagedList<MovieTheater.Models.MovieActionViewModel>
+@using PagedList.Mvc;
+
+<div class="bg-warning p-4 rounded shadow-sm">
+    <h2 class="text-center fw-bold">📚 Phim đã lưu</h2>
+</div>
+
+<div class="p-4 rounded shadow-sm" style=" background-color: #242c36;">
+    <div class="container">
+
+        <!-- Tìm kiếm -->
+        <form method="get" action="@Url.Action("SavedMovies", "User")" class="mb-4">
+            <div class="row g-2">
+                <div class="col-md-10">
+                    <input type="text" name="searchTitle" class="form-control"
+                           placeholder="Tìm tên phim..." value="@Request.QueryString["searchTitle"]" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Danh sách phim đã lưu -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 rounded-4 hover-shadow" style="background-color: #ccc">
+                        <div class="position-relative" style="height: 350px; overflow: hidden;">
+                            <img src="@Url.Content(item.Movie.PosterURL)" class="card-img-top object-fit-cover h-100" alt="@item.Movie.MovieName">
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-dark text-truncate">@item.Movie.MovieName</h5>
+                            <p class="card-text small text-muted" style="max-height: 60px; overflow: hidden;">@item.Movie.Description</p>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+                                <button class="btn like-btn btn-sm @(item.IsLiked ? "text-danger" : "text-secondary")"
+                                        data-movie-id="@item.Movie.MovieID">
+                                    <i class="bi @(item.IsLiked ? "bi-heart-fill" : "bi-heart")"></i>
+                                    <span class="like-count">@item.LikeCount</span>
+                                </button>
+
+                                <button class="btn save-btn btn-sm @(item.IsSaved ? "text-success" : "text-secondary")"
+                                        data-movie-id="@item.Movie.MovieID">
+                                    <i class="bi @(item.IsSaved ? "bi-bookmark-fill" : "bi-bookmark")"></i>
+                                    Lưu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Phân trang -->
+        <div class="d-flex justify-content-center mt-4">
+            @*@Html.PagedListPager(Model, page => Url.Action("SavedMovies", new { page, searchTitle = Request.QueryString["searchTitle"] }),
+                new PagedListRenderOptions
+                {
+                    LiElementClasses = new[] { "page-item" },
+                    PageClasses = new[] { "page-link" },
+                    UlElementClasses = new[] { "pagination" }
+                })*@
+            @{ Html.RenderPartial("_Pagination", Model); }
+
+        </div>
+
+        <!-- Quay lại trang chủ -->
+        <div class="text-center mt-4">
+            <a href="@Url.Action("Home", "Home")" class="btn btn-outline-primary">
+                <i class="bi bi-house-fill"></i> Về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        transform: scale(1.02);
+        transition: all 0.3s ease;
+    }
+
+    .object-fit-cover {
+        object-fit: cover;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        // Like button
+        $('.like-btn').on('click', function (e) {
+            e.preventDefault();
+            var btn = $(this);
+            var movieId = btn.data('movie-id');
+
+            $.ajax({
+                url: '/Home/ToggleMovieLike',
+                type: 'POST',
+                data: { movieId: movieId },
+                success: function (res) {
+                    if (res.success) {
+                        var icon = btn.find('i');
+                        var countSpan = btn.find('.like-count');
+
+                        // Cập nhật icon
+                        if (res.isLiked) {
+                            btn.removeClass('text-muted').addClass('text-danger');
+                            icon.removeClass('bi-heart').addClass('bi-heart-fill');
+                        } else {
+                            btn.removeClass('text-danger').addClass('text-muted');
+                            icon.removeClass('bi-heart-fill').addClass('bi-heart');
+                        }
+
+                        // Cập nhật lượt thích nếu khác
+                        var currentCount = parseInt(countSpan.text());
+                        if (!isNaN(currentCount) && currentCount !== res.likeCount) {
+                            countSpan.text(res.likeCount);
+                        }
+                    }
+                }
+            });
+        });
+
+
+        // Save button
+        $('.save-btn').on('click', function (e) {
+            e.preventDefault();
+            var btn = $(this);
+            var movieId = btn.data('movie-id');
+
+            $.ajax({
+                url: '/Home/ToggleMovieSave',
+                type: 'POST',
+                data: { movieId: movieId },
+                success: function (res) {
+                    if (res.success) {
+                        var icon = btn.find('i');
+                        if (res.isSaved) {
+                            btn.removeClass('text-muted').addClass('text-success');
+                            icon.removeClass('bi-bookmark').addClass('bi-bookmark-fill');
+                        } else {
+                            btn.removeClass('text-success').addClass('text-muted');
+                            icon.removeClass('bi-bookmark-fill').addClass('bi-bookmark');
+                        }
+                    }
+                }
+            });
+        });
+    });
+</script>

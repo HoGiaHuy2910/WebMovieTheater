@@ -1,0 +1,87 @@
+﻿@model MovieTheater.Models.Movie
+
+@{
+    ViewBag.Title = "DeleteMovie";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="bg-light p-4 rounded shadow-sm">
+        <h2 class="text-center text-danger fw-bold mb-4">⚠️ Delete Movie ⚠️</h2>
+
+        <h3 class="text-center">Are you sure you want to delete this movie?</h3>
+
+        <div class="mt-4">
+            <h4 class="fw-bold">Movie Details</h4>
+            <hr />
+
+            <dl class="row">
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.MovieName)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.MovieName)
+                </dd>
+
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.Genre)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Genre)
+                </dd>
+
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.Duration)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Duration) minutes
+                </dd>
+
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.ReleaseDate)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.ReleaseDate)
+                </dd>
+
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.Description)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Description)
+                </dd>
+
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.Rating)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Rating)
+                </dd>
+
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.PosterURL)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.PosterURL)
+                </dd>
+
+                <dt class="col-sm-3">
+                    @Html.DisplayNameFor(model => model.Trailer)
+                </dt>
+                <dd class="col-sm-9">
+                    @Html.DisplayFor(model => model.Trailer)
+                </dd>
+            </dl>
+
+            <div class="d-flex justify-content-between mt-4">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="submit" value="Yes, Delete Movie" class="btn btn-danger" />
+                }
+
+                @Html.ActionLink("Back to List", "Index", null, new { @class = "btn btn-secondary" })
+            </div>
+        </div>
+    </div>
+</div>

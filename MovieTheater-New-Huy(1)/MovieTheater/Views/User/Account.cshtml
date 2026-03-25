@@ -1,0 +1,195 @@
+﻿
+@model MovieTheater.Models.Customer
+@{
+    ViewBag.Title = "Account";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var statusList = ViewBag.CheckInStatusList as List<MovieTheater.Models.CheckInDayStatus>;
+    bool checkedInToday = ViewBag.CheckedInToday ?? false;
+}
+
+
+
+<!-- Thông báo -->
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info text-center">@TempData["Message"]</div>
+}
+
+<!-- Vòng 7 ngày check-in -->
+<div class="checkin-container">
+    <h4 class="text-center fw-bold fs-4">🎯 Đăng nhập nhận thưởng</h4>
+    <div class="d-flex flex-wrap">
+
+        @foreach (var status in statusList)
+        {
+            <div class="checkin-box m-2 p-3
+                @(status.IsChecked ? "bg-success text-white"
+                : status.CanCheckIn ? "bg-warning"
+                : status.IsMissed ? "bg-danger text-white"
+                : "bg-light")">
+
+                <div>Ngày @status.DayNumber - @status.Date.ToString("dddd", new System.Globalization.CultureInfo("vi-VN"))</div>
+
+                @if (status.IsChecked)
+                {
+                    <div>🎉 Đã nhận</div>
+                }
+                else if (status.CanCheckIn)
+                {
+                    <form method="post" action="@Url.Action("DailyCheckIn", "User")">
+                        <button type="submit" class="btn btn-primary">Nhận thưởng</button>
+                    </form>
+                }
+                else if (status.IsMissed)
+                {
+                    <div>❌ Đã bỏ lỡ</div>
+                }
+                else
+                {
+                    <button class="btn btn-secondary" disabled>Chưa đến lượt</button>
+                }
+            </div>
+        }
+
+    </div>
+    <div class="text-center mt-3 m-2 p-3">
+        ⏳ Còn lại <strong>@ViewBag.DaysRemainingThisWeek</strong> ngày để hoàn tất check-in tuần này!
+    </div>
+
+</div>
+
+
+
+
+<style>
+    /* Nền tổng thể */
+    .checkin-container {
+        background: linear-gradient(135deg, #74ebd5, #ACB6E5); /* Nền gradient xanh biển pha tím */
+        background-size: cover;
+        color: #fff;
+    }
+
+    /* Box từng ngày */
+    .checkin-box {
+        width: 130px;
+        height: 130px;
+        border-radius: 16px;
+        border: 2px solid #ccc;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background-color: #ffffff;
+        color: #333;
+    }
+
+        /* Hover */
+        .checkin-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            background-color: #e8f4ff;
+            border-color: #3399ff;
+            color: #3399ff;
+        }
+
+    /* Ngày đã nhận */
+    .received {
+        background: linear-gradient(135deg, #4CAF50, #66BB6A);
+        color: white;
+        border: none;
+        cursor: default;
+    }
+
+        .received:hover {
+            transform: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+    .received-text {
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: normal;
+    }
+
+    .day-title {
+        font-size: 20px;
+    }
+</style>
+
+
+
+
+<!-- Main container -->
+<div class="container mt-4">
+
+    <div class="row">
+        <!-- Sidebar Account Menu -->
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: #393434;">
+                    <h5 class="mb-0">Account Menu</h5>
+                </div>
+
+                <div class="list-group list-group-flush">
+                    <a href="@Url.Action("EditProfile", "User")" class="list-group-item list-group-item-action">Personal Information</a>
+                    <a href="@Url.Action("TransactionHistory", "User")" class="list-group-item list-group-item-action">Transaction History</a>
+                    <a href="@Url.Action("TermsAndConditions", "User")" class="list-group-item list-group-item-action">Terms and Conditions</a>
+                    <a href="@Url.Action("SavedMovies", "User")" class="list-group-item list-group-item-action">Saved Movies</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="col-md-9">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <img src="@Url.Content(Model.Avatar)" alt="Avatar"
+                             class="rounded-circle me-3" width="60" height="60" style="object-fit: cover;">
+                        <h5 class="mb-0">Welcome, @Model.CustomerName!</h5>
+                    </div>
+
+                    <!-- Ô hiển thị điểm tích lũy nằm kế bên -->
+                    <div class="p-2 rounded shadow bg-light border border-secondary text-dark text-center" style="min-width: 160px;">
+                        <span class="fw-bold">🎯 Điểm:</span><br />
+                        <span class="text-danger fw-bold fs-6">@Model.Points</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <img src="@Url.Content(Model.Avatar)" alt="Avatar"
+                             class="rounded-circle border border-3 border-primary" width="150" height="150" style="object-fit: cover;">
+                    </div>
+
+                    <h4 class="text-center mb-4">My Account</h4>
+
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Email:</th>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <th>Phone Number:</th>
+                            <td>@Model.PhoneNumber</td>
+                        </tr>
+                        <!-- Add other account details here -->
+                    </table>
+
+                    <div class="text-center mt-4">
+                        <a href="@Url.Action("EditProfile", "User")" class="btn btn-success">
+                            <i class="bi bi-pencil-square"></i> Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+

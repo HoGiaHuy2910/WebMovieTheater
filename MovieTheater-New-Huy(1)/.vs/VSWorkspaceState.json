@@ -1,9 +1,12 @@
 {
   "ExpandedNodes": [
     "",
-    "\\MovieTheater-New-Huy(1)",
-    "\\MovieTheater-New-Huy(1)\\MovieTheater"
+    "\\MovieTheater",
+    "\\MovieTheater\\Controllers",
+    "\\MovieTheater\\Views",
+    "\\MovieTheater\\Views\\User",
+    "\\packages"
   ],
-  "SelectedNode": "\\MovieTheater-New-Huy(1)\\MovieTheater.sln",
+  "SelectedNode": "\\MovieTheater.sln",
   "PreviewInSolutionExplorer": false
 }
